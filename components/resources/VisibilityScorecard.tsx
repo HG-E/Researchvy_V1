@@ -1,5 +1,7 @@
 "use client";
 
+import { digitalVisibilityClinic } from "@/constants/clinics";
+import { isRegistrationOpen } from "@/lib/cohort";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, ArrowRight, AlertTriangle, TrendingUp, Award, ExternalLink, Mail, Check, Loader2 } from "lucide-react";
@@ -999,11 +1001,13 @@ export function VisibilityScorecard() {
               </div>
             </div>
 
-            {/* Urgency strip — August cohort */}
+            {/* Cohort status strip */}
             <div className="flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full flex-shrink-0 animate-pulse" style={{ backgroundColor: "#EF4444" }} />
               <span className="text-xs font-medium" style={{ color: "#EF4444" }}>
-                August 2026 cohort · Limited to 20 researchers · Spots filling now
+                {isRegistrationOpen()
+                  ? `${digitalVisibilityClinic.nextCohort.label} cohort · Limited to 20 researchers · Spots filling now`
+                  : "Next cohort dates to be announced · Limited to 20 researchers"}
               </span>
             </div>
 

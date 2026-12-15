@@ -27,6 +27,13 @@ export const preClinic = {
   ] as const,
 } as const;
 
+/** Last session day. Update together with the session dates below. */
+const PRE_CLINIC_LAST_DAY = "2026-08-16";
+
+export function isPreClinicOpen(now: number = Date.now()): boolean {
+  return now <= new Date(`${PRE_CLINIC_LAST_DAY}T23:59:59`).getTime();
+}
+
 export const PRE_CLINIC_SESSIONS = [
   {
     id:    "saturday",

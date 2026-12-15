@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic";
+import { isRegistrationOpen } from "@/lib/cohort";
 import Link from "next/link";
 import {
   GraduationCap, ArrowRight, CheckCircle2, Clock, ListChecks,
@@ -147,7 +148,7 @@ function EnrolledPortal({
             : "Welcome."}
         </h1>
         <p className="text-sm mt-1" style={{ color: "#6B7280" }}>
-          August 2026 Cohort · {participant.mode === "offline" ? "In-person" : "Online Live"}
+          {digitalVisibilityClinic.nextCohort.label} Cohort · {participant.mode === "offline" ? "In-person" : "Online Live"}
         </p>
       </div>
 
@@ -166,7 +167,7 @@ function EnrolledPortal({
             </div>
             <div>
               <p className="font-bold text-sm" style={{ color: "#111827" }}>{CLINIC.name}</p>
-              <p className="text-xs" style={{ color: "#6B7280" }}>August 2026 Cohort</p>
+              <p className="text-xs" style={{ color: "#6B7280" }}>{digitalVisibilityClinic.nextCohort.label} Cohort</p>
             </div>
           </div>
           <span
@@ -388,7 +389,7 @@ function PendingAccessView({ participant }: { participant: ClinicParticipant }) 
           <div>
             <p className="font-bold text-sm" style={{ color: "#111827" }}>Awaiting admin approval</p>
             <p className="text-xs" style={{ color: "#6B7280" }}>
-              {participant.bundle.charAt(0).toUpperCase() + participant.bundle.slice(1)} Bundle · August 2026 Cohort
+              {participant.bundle.charAt(0).toUpperCase() + participant.bundle.slice(1)} Bundle · {digitalVisibilityClinic.nextCohort.label} Cohort
             </p>
           </div>
           <span
@@ -530,16 +531,16 @@ export default async function MyClinicsPage() {
           </div>
         ) : !hasRegistered ? (
           <p className="text-sm mb-6 leading-relaxed" style={{ color: "#6B7280" }}>
-            Cohorts are forming now. Register your interest below and we&apos;ll reach out to you
-            directly when a spot becomes available.
+            {isRegistrationOpen() ? "Cohorts are forming now." : "Dates for the next cohort are to be announced."}{" "}
+            Register your interest below and we&apos;ll reach out to you directly when a spot becomes available.
           </p>
         ) : null}
 
         {/* Next cohort info */}
-        {cohort.status !== "tba" && !hasRegistered && (
+        {isRegistrationOpen() && !hasRegistered && (
           <div className="rounded-xl border p-4 mb-5 space-y-3" style={{ backgroundColor: "rgba(16,185,129,0.04)", borderColor: "rgba(16,185,129,0.15)" }}>
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <p className="text-xs font-bold" style={{ color: "#111827" }}>August 2026 Cohort</p>
+              <p className="text-xs font-bold" style={{ color: "#111827" }}>{digitalVisibilityClinic.nextCohort.label} Cohort</p>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ backgroundColor: isFull ? "rgba(239,68,68,0.15)" : isClosingSoon ? "rgba(245,158,11,0.15)" : "rgba(16,185,129,0.12)", color: isFull ? "#F87171" : isClosingSoon ? "#FCD34D" : "#10B981" }}>
                 {isFull ? "Full" : `${spotsLeft} spots left`}
               </span>

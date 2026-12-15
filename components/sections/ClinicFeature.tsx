@@ -1,5 +1,6 @@
 "use client";
 
+import { isRegistrationOpen } from "@/lib/cohort";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle, MessageCircle, ShieldCheck, Phone } from "lucide-react";
@@ -15,7 +16,10 @@ export function ClinicFeature({ spotsLeft, usdNgnRate = 1620 }: { spotsLeft?: nu
   const usdPrice = isEarlyBird ? soloBundle.usd.earlyBird : soloBundle.usd.regular;
   const ngnPrice = usdToNgn(usdPrice, usdNgnRate);
 
+  const isOpen = isRegistrationOpen();
+
   const urgencyColor =
+    !isOpen           ? "#2563EB" :
     spotsLeft == null ? "#F59E0B" :
     spotsLeft <= 5    ? "#EF4444" :
     spotsLeft <= 10   ? "#F59E0B" :
@@ -78,10 +82,12 @@ export function ClinicFeature({ spotsLeft, usdNgnRate = 1620 }: { spotsLeft?: nu
                 className="text-xs font-medium"
                 style={{ color: urgencyColor }}
               >
-                {spotsLeft != null
+                {!isOpen
+                  ? "Next cohort dates to be announced"
+                  : spotsLeft != null
                   ? spotsLeft <= 0
                     ? "This cohort is full — join the waitlist"
-                    : `${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} remaining in the August cohort`
+                    : `${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} remaining in the ${digitalVisibilityClinic.nextCohort.label} cohort`
                   : "Limited to 20 participants per cohort, spots fill fast"}
               </span>
             </div>
@@ -221,7 +227,7 @@ export function ClinicFeature({ spotsLeft, usdNgnRate = 1620 }: { spotsLeft?: nu
                     className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                     style={{ backgroundColor: "#10B981" }}
                   />
-                  Enrolling Now
+                  {isOpen ? "Enrolling Now" : "Next Cohort Soon"}
                 </span>
               </div>
 

@@ -1,14 +1,21 @@
+import { isRegistrationOpen } from "@/lib/cohort";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { PrintButton } from "@/components/resources/PrintButton";
 import { digitalVisibilityClinic } from "@/constants/clinics";
 import { getUsdNgnRate, usdToNgn, formatNgn } from "@/lib/currency/usdNgn";
 
 const cohort = digitalVisibilityClinic.nextCohort;
-const cohortMonth = new Date(cohort.tracks.wednesday.startDate).toLocaleString("en-GB", { month: "long", year: "numeric" });
+const isOpen     = isRegistrationOpen();
+const cohortName = isOpen ? `${cohort.label} Cohort` : "Next Cohort";
+const formatDay  = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const cohortDates = isOpen
+  ? `Starting ${formatDay(cohort.tracks.wednesday.startDate)} (Wednesday) or ${formatDay(cohort.tracks.sunday.startDate)} (Sunday)`
+  : "To be announced";
 
 export const metadata = generatePageMetadata({
   title: "Institutional Support Letter: Digital Visibility Clinic",
-  description: `A formal professional development letter for researchers seeking departmental or institutional funding for the Digital Visibility Clinic, ${cohortMonth} cohort.`,
+  description: `A formal professional development letter for researchers seeking departmental or institutional funding for the Digital Visibility Clinic.`,
   path: "/resources/institutional-letter",
 });
 
@@ -32,7 +39,7 @@ export default async function InstitutionalLetterPage() {
             </h1>
             <p className="text-sm mt-2" style={{ color: "#4B5563" }}>
               Present this letter to your head of department, faculty office, or finance officer
-              to request institutional funding for your place in the {cohortMonth} cohort.
+              to request institutional funding for your place in the {cohortName.toLowerCase()}.
             </p>
           </div>
           <PrintButton />
@@ -66,8 +73,8 @@ export default async function InstitutionalLetterPage() {
                 </div>
               </div>
               <div className="text-xs text-right" style={{ color: "#4B5563" }}>
-                <p>Ref: DVC-JUL2026-PD</p>
-                <p className="mt-1">May 2026</p>
+                <p>Ref: DVC-PD</p>
+                <p className="mt-1">{new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</p>
               </div>
             </div>
 
@@ -81,7 +88,7 @@ export default async function InstitutionalLetterPage() {
 
             {/* Subject */}
             <p className="text-sm font-bold mb-8 pb-4 border-b" style={{ color: "#111827", borderColor: "#E2E8F0" }}>
-              Re: Professional Development Funding Request, Digital Visibility Clinic, {cohortMonth} Cohort
+              Re: Professional Development Funding Request, Digital Visibility Clinic, {cohortName}
             </p>
 
             {/* Body */}
@@ -91,7 +98,7 @@ export default async function InstitutionalLetterPage() {
               <p>
                 We write to confirm that <strong style={{ color: "#111827" }}>[Researcher&apos;s Full Name]</strong>,
                 of <strong style={{ color: "#111827" }}>[Department / Faculty, Institution]</strong>, has applied
-                for enrolment in the <strong style={{ color: "#111827" }}>Digital Visibility Clinic, {cohortMonth} Cohort</strong>,
+                for enrolment in the <strong style={{ color: "#111827" }}>Digital Visibility Clinic, {cohortName}</strong>,
                 facilitated by Researchvy. This letter is provided to support a formal request for
                 institutional professional development funding.
               </p>
@@ -106,7 +113,7 @@ export default async function InstitutionalLetterPage() {
                 <div className="space-y-2 text-xs" style={{ color: "#4B5563" }}>
                   <p><strong style={{ color: "#374151" }}>Programme name:</strong> Digital Visibility Clinic™</p>
                   <p><strong style={{ color: "#374151" }}>Facilitating organisation:</strong> Researchvy</p>
-                  <p><strong style={{ color: "#374151" }}>Cohort dates:</strong> July 1 – 28, 2026</p>
+                  <p><strong style={{ color: "#374151" }}>Cohort dates:</strong> {cohortDates}</p>
                   <p><strong style={{ color: "#374151" }}>Format:</strong> 5 core sessions (2 hours each) + async platform-based activities</p>
                   <p><strong style={{ color: "#374151" }}>Delivery:</strong> Wednesday or Sunday, 5:00–7:00 PM EST / 10:00 PM–12:00 AM WAT</p>
                   <p><strong style={{ color: "#374151" }}>Cohort size:</strong> Maximum 20 participants (small cohort, high-touch)</p>
@@ -243,7 +250,7 @@ export default async function InstitutionalLetterPage() {
             Fill in your name, department, and institution before printing or sending.
             For a pre-filled version or institutional invoice, contact us via{" "}
             <a
-              href="https://wa.me/2347030515183?text=I%20need%20an%20institutional%20letter%20for%20Digital%20Visibility%20Clinic%20July%202026"
+              href="https://wa.me/2347030515183?text=I%20need%20an%20institutional%20letter%20for%20Digital%20Visibility%20Clinic"
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: "#2563EB" }}

@@ -1,3 +1,4 @@
+import { isRegistrationOpen } from "@/lib/cohort";
 import Link from "next/link";
 import { MessageCircle, Clock, Users, Calendar, AlertTriangle, ArrowRight } from "lucide-react";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
@@ -31,7 +32,25 @@ export async function ClinicsUrgencyBanner({
   earlyBirdDate: string;
 }) {
   const cohort      = digitalVisibilityClinic.nextCohort;
-  if (cohort.status === "tba") return null;
+  if (!isRegistrationOpen()) {
+    return (
+      <div
+        className="rounded-2xl border p-6 sm:p-8 mb-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+        style={{ backgroundColor: "rgba(37,99,235,0.04)", borderColor: "rgba(37,99,235,0.18)" }}
+      >
+        <div className="flex-1 min-w-0">
+          <p className="text-base font-bold mb-2" style={{ color: "#111827" }}>
+            Next Cohort: Dates To Be Announced
+          </p>
+          <p className="text-sm leading-relaxed" style={{ color: "#4B5563" }}>
+            Registration for the {cohort.label} cohort has closed. Join the waitlist and we&apos;ll
+            email you when the next one opens.
+          </p>
+        </div>
+        <WaitlistForm clinicSlug={digitalVisibilityClinic.slug} />
+      </div>
+    );
+  }
 
   const spotsTaken       = await getSpotsTaken();
   const spotsLeft        = Math.max(0, digitalVisibilityClinic.capacity - spotsTaken - cohort.spotsAlreadyFilled);
@@ -39,7 +58,7 @@ export async function ClinicsUrgencyBanner({
   const daysToDeadline   = Math.ceil(msToDeadline / (1000 * 60 * 60 * 24));
   const isDeadlineClose  = daysToDeadline > 0 && daysToDeadline <= 5;
   const isClosingSoon    = spotsLeft <= 5 || isDeadlineClose;
-  const isFull           = cohort.status === "full" || spotsLeft === 0 || msToDeadline <= 0;
+  const isFull           = cohort.status === "full" || spotsLeft === 0;
 
   return (
     <div
@@ -55,7 +74,7 @@ export async function ClinicsUrgencyBanner({
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-3 mb-5">
             <p className="text-base font-bold" style={{ color: "#111827" }}>
-              {isFull ? "August 2026 Cohort: Registration Closed" : "August 2026 Cohort: Now Open"}
+              {`${cohort.label} Cohort: ${isFull ? "Registration Closed" : "Now Open"}`}
             </p>
             <span
               className="text-[10px] font-bold tracking-widest uppercase px-2.5 py-1 rounded-full"
@@ -145,7 +164,7 @@ export async function ClinicsUrgencyBanner({
               <ArrowRight className="h-4 w-4" />
             </Link>
             <a
-              href={buildWhatsAppUrl("Digital Visibility Clinic August 2026 cohort")}
+              href={buildWhatsAppUrl(`Digital Visibility Clinic ${cohort.label} cohort`)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-medium transition-opacity hover:opacity-75"
@@ -158,14 +177,14 @@ export async function ClinicsUrgencyBanner({
         ) : (
           <div className="shrink-0 flex flex-col items-start lg:items-end gap-2">
             <a
-              href={buildWhatsAppUrl("Digital Visibility Clinic August 2026 cohort")}
+              href={buildWhatsAppUrl(`Digital Visibility Clinic ${cohort.label} cohort`)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white whitespace-nowrap transition-opacity hover:opacity-90"
               style={{ backgroundColor: isClosingSoon ? "#D97706" : "#2563EB" }}
             >
               <MessageCircle className="h-4 w-4" />
-              {isClosingSoon ? "Reserve My Spot Now" : "Join August Cohort"}
+              {isClosingSoon ? "Reserve My Spot Now" : `Join ${cohort.label} Cohort`}
             </a>
             <p className="text-xs" style={{ color: "#4B5563" }}>
               Choose your track after sign-up

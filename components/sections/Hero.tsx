@@ -1,5 +1,6 @@
 "use client";
 
+import { isRegistrationOpen } from "@/lib/cohort";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -13,7 +14,7 @@ const ROTATE_INTERVAL = 2600;
 const ROTATING_WORDS = ["seen.", "read.", "cited.", "used.", "lived.", "social.", "human."];
 
 const cohort        = digitalVisibilityClinic.nextCohort;
-const cohortIsOpen  = cohort.status === "open";
+const cohortIsOpen  = cohort.status === "open" && isRegistrationOpen();
 const deadlineMs    = new Date(cohort.registrationDeadline + "T23:59:59").getTime();
 
 function getDaysLeft() {
@@ -22,7 +23,7 @@ function getDaysLeft() {
 
 const TRUST_POINTS = cohortIsOpen
   ? [
-      "August 2026 cohort",
+      `${cohort.label} cohort`,
       "Certified on completion",
       "Live cohort · ≤20 researchers",
       `Registration closes ${new Date(cohort.registrationDeadline).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`,
@@ -96,7 +97,7 @@ export function Hero() {
             >
               <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: cohortIsOpen ? "#DC2626" : "#10B981" }} />
               {cohortIsOpen
-                ? `August 2026 Cohort · ${daysLeft} day${daysLeft === 1 ? "" : "s"} to enrol`
+                ? `${cohort.label} Cohort · ${daysLeft} day${daysLeft === 1 ? "" : "s"} to enrol`
                 : "Connect. Communicate. Collaborate."}
             </motion.p>
 
@@ -172,9 +173,9 @@ export function Hero() {
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#2563EB")}
                   onFocus={(e) => (e.currentTarget.style.backgroundColor = "#1D4ED8")}
                   onBlur={(e) => (e.currentTarget.style.backgroundColor = "#2563EB")}
-                  onClick={() => trackCtaClick("Enrol in August Cohort", "hero", "/clinics/checkout")}
+                  onClick={() => trackCtaClick("Enrol in Cohort", "hero", "/clinics/checkout")}
                 >
-                  Enrol in August Cohort
+                  Enrol in {cohort.label} Cohort
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               ) : (
@@ -339,7 +340,9 @@ export function Hero() {
               <div className="flex items-center gap-2 mb-0.5">
                 <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: cohortIsOpen ? "#DC2626" : "#10B981" }} />
                 <p className="text-xs font-semibold" style={{ color: "#111827" }}>
-                  {cohortIsOpen ? "August 2026 · Closes July 30" : "Live cohort open"}
+                  {cohortIsOpen
+                    ? `${cohort.label} · Closes ${new Date(cohort.registrationDeadline).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`
+                    : "Next cohort: dates coming soon"}
                 </p>
               </div>
               <p className="text-xs" style={{ color: "#4B5563" }}>

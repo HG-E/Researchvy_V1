@@ -3,7 +3,7 @@ import { Calendar, Clock, Laptop, CheckCircle2, ArrowRight } from "lucide-react"
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/schemas";
 import { siteConfig } from "@/config/site";
-import { preClinic, PRE_CLINIC_SESSIONS } from "@/constants/preClinic";
+import { preClinic, PRE_CLINIC_SESSIONS, isPreClinicOpen } from "@/constants/preClinic";
 import { PreClinicRegisterForm } from "@/components/pre-clinic/PreClinicRegisterForm";
 import { PreClinicSectionNav } from "@/components/pre-clinic/PreClinicSectionNav";
 import { WhatsAppButton } from "@/components/common/WhatsAppButton";
@@ -18,6 +18,8 @@ export const metadata = generatePageMetadata({
 const DAY_SESSIONS = PRE_CLINIC_SESSIONS.filter(s => s.id !== "both");
 
 export default function PreClinicPage() {
+  const isOpen = isPreClinicOpen();
+
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#FFFFFF" }}>
       <script
@@ -58,36 +60,53 @@ export default function PreClinicPage() {
         <PreClinicSectionNav />
 
         {/* Session cards */}
-        <div id="sessions" className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6 scroll-mt-32">
-          {DAY_SESSIONS.map((s) => (
-            <div
-              key={s.id}
-              className="rounded-2xl border p-6"
-              style={{ backgroundColor: "#F8FAFC", borderColor: "#E2E8F0" }}
-            >
-              <p className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: "#2563EB" }}>
-                {s.label}
-              </p>
-              <div className="flex items-center gap-2 mb-1.5">
-                <Calendar className="h-4 w-4" style={{ color: "#6B7280" }} />
-                <span className="text-sm font-semibold" style={{ color: "#111827" }}>{s.date}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4" style={{ color: "#6B7280" }} />
-                <span className="text-sm" style={{ color: "#1F2937" }}>{s.time}</span>
-              </div>
+        {isOpen ? (
+          <>
+            <div id="sessions" className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6 scroll-mt-32">
+              {DAY_SESSIONS.map((s) => (
+                <div
+                  key={s.id}
+                  className="rounded-2xl border p-6"
+                  style={{ backgroundColor: "#F8FAFC", borderColor: "#E2E8F0" }}
+                >
+                  <p className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: "#2563EB" }}>
+                    {s.label}
+                  </p>
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <Calendar className="h-4 w-4" style={{ color: "#6B7280" }} />
+                    <span className="text-sm font-semibold" style={{ color: "#111827" }}>{s.date}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4" style={{ color: "#6B7280" }} />
+                    <span className="text-sm" style={{ color: "#1F2937" }}>{s.time}</span>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
 
-        <div className="flex items-start gap-2 mb-14 max-w-2xl">
-          <Laptop className="h-4 w-4 mt-0.5 shrink-0" style={{ color: "#6B7280" }} />
-          <p className="text-sm" style={{ color: "#1F2937" }}>
-            Attend either session — or both. This is a <strong style={{ color: "#111827" }}>virtual</strong> session:
-            come with your laptop so you can create or fix your ORCID iD live. Your join link is sent by email and
-            WhatsApp closer to the date. Free — limited seats per session.
-          </p>
-        </div>
+            <div className="flex items-start gap-2 mb-14 max-w-2xl">
+              <Laptop className="h-4 w-4 mt-0.5 shrink-0" style={{ color: "#6B7280" }} />
+              <p className="text-sm" style={{ color: "#1F2937" }}>
+                Attend either session — or both. This is a <strong style={{ color: "#111827" }}>virtual</strong> session:
+                come with your laptop so you can create or fix your ORCID iD live. Your join link is sent by email and
+                WhatsApp closer to the date. Free — limited seats per session.
+              </p>
+            </div>
+          </>
+        ) : (
+          <div
+            id="sessions"
+            className="rounded-2xl border p-6 mb-14 scroll-mt-32"
+            style={{ backgroundColor: "#F8FAFC", borderColor: "#E2E8F0" }}
+          >
+            <p className="text-sm font-semibold mb-1" style={{ color: "#111827" }}>
+              Next session dates to be announced
+            </p>
+            <p className="text-sm" style={{ color: "#1F2937" }}>
+              The last Pre-Clinic has taken place. Message us on WhatsApp to hear about the next one.
+            </p>
+          </div>
+        )}
 
         {/* Agenda */}
         <div id="agenda" className="mb-14 scroll-mt-32">
@@ -111,12 +130,14 @@ export default function PreClinicPage() {
             style={{ backgroundColor: "#F8FAFC", borderColor: "#E2E8F0" }}
           >
             <h2 className="text-2xl font-bold mb-2" style={{ fontFamily: "var(--font-serif)", color: "#111827" }}>
-              Reserve your free spot
+              {isOpen ? "Reserve your free spot" : "Registration is closed"}
             </h2>
             <p className="text-sm mb-8" style={{ color: "#1F2937" }}>
-              Takes less than a minute. No payment, no card required.
+              {isOpen
+                ? "Takes less than a minute. No payment, no card required."
+                : "We'll open registration again when the next date is set."}
             </p>
-            <PreClinicRegisterForm />
+            {isOpen && <PreClinicRegisterForm />}
           </div>
         </div>
 
@@ -147,7 +168,7 @@ export default function PreClinicPage() {
         </div>
 
         <div className="mt-8 text-center">
-          <WhatsAppButton context="Free ORCID Pre-Clinic" label="Prefer WhatsApp? DM to join" variant="outline" />
+          <WhatsAppButton context="Free ORCID Pre-Clinic" label={isOpen ? "Prefer WhatsApp? DM to join" : "Ask about the next date"} variant="outline" />
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { digitalVisibilityClinic } from "@/constants/clinics";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
 import { ClinicParticipantsClient } from "@/components/admin/ClinicParticipantsClient";
@@ -52,7 +53,7 @@ export default async function ClinicParticipantsPage() {
           Clinic Participants
         </h1>
         <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
-          August 2026 cohort · Admin assigns access — every participant is Pending until you grant it
+          {digitalVisibilityClinic.nextCohort.label} cohort · Admin assigns access — every participant is Pending until you grant it
         </p>
       </div>
 

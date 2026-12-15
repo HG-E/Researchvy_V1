@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rate-limit";
-import { PRE_CLINIC_SESSIONS, CAREER_STAGES } from "@/constants/preClinic";
+import { PRE_CLINIC_SESSIONS, CAREER_STAGES, isPreClinicOpen } from "@/constants/preClinic";
 
 const VALID_SESSIONS = PRE_CLINIC_SESSIONS.map(s => s.id);
 const VALID_STAGES   = CAREER_STAGES.map(s => s.id);
@@ -15,6 +15,10 @@ export async function POST(req: NextRequest) {
   const { allowed } = await checkRateLimit(getRateLimitKey(req, "pre-clinic"), 5, 60 * 60 * 1000);
   if (!allowed) {
     return NextResponse.json({ error: "Too many submissions. Try again later." }, { status: 429 });
+  }
+
+  if (!isPreClinicOpen()) {
+    return NextResponse.json({ error: "Registration for this Pre-Clinic has closed." }, { status: 410 });
   }
 
   let body: {

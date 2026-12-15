@@ -171,7 +171,7 @@ export const digitalVisibilityClinic = {
         savingsLabel: "",
         usd: { regular: 79, earlyBird: 45 },
         ngn: { regular: 102700, earlyBird: 58500 },
-        whatsappContext: "Single module enrollment, August 2026",
+        whatsappContext: "Single module enrollment",
         cta: "Pick a Module",
         includes: [
           "1 live session + recording (30-day access)",
@@ -192,7 +192,7 @@ export const digitalVisibilityClinic = {
         savingsLabel: "Save 30%",
         usd: { regular: 149, earlyBird: 99 },
         ngn: { regular: 193700, earlyBird: 128700 },
-        whatsappContext: "DVC Core Bundle enrollment, August 2026",
+        whatsappContext: "DVC Core Bundle enrollment",
         cta: "Secure Core Bundle",
         includes: [
           "3 live sessions + recordings (60-day access)",
@@ -218,7 +218,7 @@ export const digitalVisibilityClinic = {
         savingsLabel: "Save 42%",
         usd: { regular: 239, earlyBird: 149 },
         ngn: { regular: 310700, earlyBird: 193700 },
-        whatsappContext: "DVC Pro Bundle enrollment, August 2026",
+        whatsappContext: "DVC Pro Bundle enrollment",
         cta: "Unlock Pro Bundle",
         includes: [
           "5 live sessions + recordings (90-day access)",
@@ -356,7 +356,7 @@ export const digitalVisibilityClinic = {
     {
       question: "What is the total time commitment?",
       answer:
-        "Core Bundle: 3 live sessions over 3 weeks (August 2026), each 2 hours, plus platform activities of roughly 1–2 hours per week. Pro Bundle: 5 live sessions over 5 weeks with the same weekly activity rhythm. Total: approximately 10–14 hours for Core, 16–20 hours for Pro.",
+        "Core Bundle: 3 live sessions over 3 weeks, each 2 hours, plus platform activities of roughly 1–2 hours per week. Pro Bundle: 5 live sessions over 5 weeks with the same weekly activity rhythm. Total: approximately 10–14 hours for Core, 16–20 hours for Pro.",
     },
     {
       question: "What will I have when I complete the clinic?",
@@ -389,6 +389,7 @@ export const digitalVisibilityClinic = {
   // ⚠  Do NOT modify sessionTime, timezone, or track dates.
   nextCohort: {
     id:                   "cohort-2026-august",
+    label:                "August 2026",
     registrationDeadline: "2026-07-30",
     earlyBirdDeadline:    "2026-07-18",
     sessionTime:          "5:00–7:00 PM EST / 10:00 PM–12:00 AM WAT",

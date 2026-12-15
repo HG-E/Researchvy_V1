@@ -1,5 +1,6 @@
 "use client";
 
+import { isRegistrationOpen } from "@/lib/cohort";
 import Link from "next/link";
 import { MessageCircle, Clock, Monitor, Users, Award, Zap } from "lucide-react";
 import { buildWhatsAppUrl } from "@/config/site";
@@ -17,6 +18,7 @@ interface EnquiryCardProps {
 export function EnquiryCard({ clinicName, duration, format, capacity, earlyBirdFrom }: EnquiryCardProps) {
   const waUrl = buildWhatsAppUrl(clinicName);
   const { track } = useAnalytics();
+  const isOpen = isRegistrationOpen();
 
   return (
     <div
@@ -28,7 +30,7 @@ export function EnquiryCard({ clinicName, duration, format, capacity, earlyBirdF
           Limited Cohort, ≤{capacity} Researchers
         </p>
         <p className="text-2xl font-bold" style={{ fontFamily: "var(--font-serif)", color: "#111827" }}>
-          Secure Your Place
+          {isOpen ? "Secure Your Place" : "Join the Next Cohort"}
         </p>
         {earlyBirdFrom && (
           <div className="flex items-center gap-1.5 mt-2">
@@ -82,7 +84,7 @@ export function EnquiryCard({ clinicName, duration, format, capacity, earlyBirdF
         onClick={() => track(EVENTS.WHATSAPP_CTA_CLICKED, { clinic: clinicName, location: "enquiry_card" })}
       >
         <MessageCircle className="h-4 w-4" />
-        Claim My Spot via WhatsApp
+        {isOpen ? "Claim My Spot via WhatsApp" : "Ask About the Next Cohort"}
       </a>
 
       <a
@@ -94,7 +96,7 @@ export function EnquiryCard({ clinicName, duration, format, capacity, earlyBirdF
       </a>
 
       <p className="text-xs text-center" style={{ color: "#374151" }}>
-        Spots fill fast. Respond within 24 hours.
+        {isOpen ? "Spots fill fast. Respond within 24 hours." : "Dates to be announced."}
       </p>
     </div>
   );

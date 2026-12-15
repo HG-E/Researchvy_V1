@@ -15,7 +15,7 @@ export const mainNav: NavigationItem[] = [
     href:  "/resources",
     children: [
       { label: "Visibility Scorecard",     href: "/resources/visibility-scorecard",    description: "Free 12-checkpoint research audit"          },
-      { label: "Free Pre-Clinic",          href: "/pre-clinic",                        description: "Free live ORCID workshop · 15–16 August"    },
+      { label: "Free Pre-Clinic",          href: "/pre-clinic",                        description: "Free live ORCID workshop"    },
       { label: "Free Strategy Call",       href: "/consultation",                      description: "20-min free call with our team"             },
       { label: "Institutional Letter",     href: "/resources/institutional-letter",    description: "Request a sponsor letter for your clinic"   },
     ],

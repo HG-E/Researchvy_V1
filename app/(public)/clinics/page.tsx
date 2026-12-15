@@ -275,11 +275,11 @@ export default async function ClinicsPage() {
                   </span>
                   <span className="hidden sm:inline" style={{ color: "#4B5563" }}>·</span>
                   <span style={{ color: "#4B5563" }}>
-                    August cohort · limited spots remaining
+                    {cohort.label} cohort · limited spots remaining
                   </span>
                 </div>
                 <a
-                  href={buildWhatsAppUrl("Digital Visibility Clinic August 2026 early bird enrollment")}
+                  href={buildWhatsAppUrl(`Digital Visibility Clinic ${cohort.label} early bird enrollment`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap flex-shrink-0"

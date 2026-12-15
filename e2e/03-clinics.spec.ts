@@ -17,13 +17,8 @@ test.describe("Clinics Page", () => {
     expect(text).toMatch(/stop being invisible|visibility clinic|start getting cited/i);
   });
 
-  test("August 2026 cohort banner is visible (not July)", async ({ page }) => {
-    const bodyText = await page.locator("body").textContent();
-    expect(bodyText).toContain("August 2026");
-    // "29 July 2026" (Wednesday start) and "26 July 2026" (deadline) are legitimate dates;
-    // "per cohort" + registration date also legitimately appear together.
-    // Only reject the explicit cohort-label phrase.
-    expect(bodyText).not.toMatch(/July 2026 cohort/i);
+  test("cohort banner shows open or to-be-announced state", async ({ page }) => {
+    await expect(page.getByText(/cohort: (now open|registration closed|dates to be announced)/i)).toBeVisible();
   });
 
   test("pricing: Single Module price visible", async ({ page }) => {
@@ -49,18 +44,11 @@ test.describe("Clinics Page", () => {
     await expect(link).toBeVisible();
   });
 
-  test("cohort tracks (Wednesday / Sunday) shown", async ({ page }) => {
-    const bodyText = await page.locator("body").textContent();
-    expect(bodyText).toMatch(/wednesday|sunday/i);
-  });
-
-  test("registration deadline shown", async ({ page }) => {
-    await expect(page.getByText(/registration closes/i)).toBeVisible();
-  });
-
-  test("'Join August Cohort' CTA button visible", async ({ page }) => {
-    const btn = page.getByRole("link", { name: /join august cohort|reserve my spot/i });
-    await expect(btn.first()).toBeVisible();
+  test("offers either enrolment or the waitlist", async ({ page }) => {
+    const cta = page
+      .getByRole("link", { name: /join .* cohort|reserve my spot|enroll before/i })
+      .or(page.getByRole("button", { name: /join the waitlist/i }));
+    await expect(cta.first()).toBeVisible();
   });
 
   test("FAQ section has at least 5 questions", async ({ page }) => {
