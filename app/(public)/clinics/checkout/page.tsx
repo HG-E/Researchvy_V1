@@ -4,6 +4,7 @@ import { getServerUser } from "@/lib/auth/supabase";
 import { digitalVisibilityClinic } from "@/constants/clinics";
 import { PAYMENT_CONFIG } from "@/constants/payment";
 import { CheckoutForm } from "./CheckoutForm";
+import { isRegistrationOpen } from "@/lib/cohort";
 
 export const metadata = generatePageMetadata({ title: "Checkout", noIndex: true });
 
@@ -12,6 +13,9 @@ export default async function CheckoutPage({
 }: {
   searchParams: Promise<{ bundle?: string; module?: string }>;
 }) {
+  // Registration closed: send visitors to the clinics page (waitlist) instead of taking an order.
+  if (!isRegistrationOpen()) redirect("/clinics");
+
   const { bundle: bundleId = "core", module: moduleId } = await searchParams;
 
   const user = await getServerUser();
