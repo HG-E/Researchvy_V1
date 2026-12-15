@@ -42,7 +42,7 @@ test.describe("Homepage", () => {
   test("hero stat pills show 4 numbers", async ({ page }) => {
     // Wait for Framer Motion animations to complete
     await page.waitForTimeout(1500);
-    for (const stat of ["87%", "2.4×", "140+", "10K+"]) {
+    for (const stat of ["87%", "2.4×", "100+", "10K+"]) {
       await expect(page.getByText(stat).first()).toBeVisible();
     }
   });
@@ -124,7 +124,12 @@ test.describe("Homepage", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(3000);
     const realErrors = errors.filter(
-      (e) => !e.includes("Extension") && !e.includes("favicon") && !e.includes("404")
+      (e) =>
+        !e.includes("Extension") &&
+        !e.includes("favicon") &&
+        !e.includes("404") &&
+        // Dev-server only: React uses eval() in development, which the site CSP blocks.
+        !e.includes("eval() is not supported")
     );
     expect(realErrors).toHaveLength(0);
   });

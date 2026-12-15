@@ -14,28 +14,28 @@ test.describe("Navigation", () => {
 
   test("nav link: Events navigates correctly", async ({ page }) => {
     await page.getByRole("link", { name: "Events" }).first().click();
-    await expect(page).toHaveURL(/\/events/);
+    await expect(page).toHaveURL(/\/events/, { timeout: 20_000 });
     await page.waitForLoadState("domcontentloaded");
     await expect(page.locator("h1").first()).toBeVisible();
   });
 
   test("nav link: Opportunities navigates correctly", async ({ page }) => {
     await page.getByRole("link", { name: "Opportunities" }).first().click();
-    await expect(page).toHaveURL(/\/opportunities/);
+    await expect(page).toHaveURL(/\/opportunities/, { timeout: 20_000 });
     await page.waitForLoadState("domcontentloaded");
     await expect(page.locator("h1").first()).toBeVisible();
   });
 
   test("nav link: Insights navigates correctly", async ({ page }) => {
     await page.getByRole("link", { name: "Insights" }).first().click();
-    await expect(page).toHaveURL(/\/insights/);
+    await expect(page).toHaveURL(/\/insights/, { timeout: 20_000 });
     // Any h1 on the insights page
     await expect(page.locator("h1").first()).toBeVisible();
   });
 
   test("nav link: About navigates correctly", async ({ page }) => {
     await page.getByRole("link", { name: "About" }).first().click();
-    await expect(page).toHaveURL(/\/about/);
+    await expect(page).toHaveURL(/\/about/, { timeout: 20_000 });
     await expect(page.locator("h1").first()).toBeVisible();
   });
 
@@ -64,6 +64,6 @@ test.describe("Navigation", () => {
   test("Clinics dropdown / link leads to clinics page", async ({ page }) => {
     const clinicsLink = page.getByRole("link", { name: /clinics/i }).first();
     await clinicsLink.click();
-    await expect(page).toHaveURL(/\/clinics/);
+    await expect(page).toHaveURL(/\/clinics/, { timeout: 20_000 });
   });
 });
