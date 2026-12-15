@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Menu, X, LayoutDashboard, Inbox, Handshake,
   FileText, BookOpen, Users, BarChart2, LogOut, Shield, GraduationCap, Layers,
-  CalendarDays, Globe, Award, ClipboardCheck, Target, ShoppingBag, Bell,
+  CalendarDays, Globe, Award, ClipboardCheck, Target, ShoppingBag, Bell, Building2,
 } from "lucide-react";
 import { Logo } from "@/components/common/Logo";
 
@@ -25,6 +25,7 @@ const NAV = [
   { label: "Academy",      href: "/admin/academy",      Icon: Layers,          exact: false },
   { label: "Enrollments",   href: "/admin/enrollments",  Icon: GraduationCap,   exact: false },
   { label: "Certificates",  href: "/admin/certificates", Icon: Award,           exact: false },
+  { label: "Organizations", href: "/admin/orgs",        Icon: Building2,       exact: false },
   { label: "Users",         href: "/admin/users",        Icon: Users,           exact: false },
   { label: "Analytics",    href: "/admin/analytics",    Icon: BarChart2,       exact: false },
 ];
