@@ -32,13 +32,13 @@ test("every public page that reads the session is refreshed by the proxy", () =>
 });
 
 test("purely public pages skip the session round-trip", () => {
-  for (const p of ["/", "/about", "/events", "/insights", "/opportunities", "/dashboardx"]) {
+  for (const p of ["/", "/about", "/events", "/events/some-slug", "/insights", "/insights/some-slug", "/opportunities", "/opportunities/some-id", "/academy/courses", "/dashboardx"]) {
     assert.equal(needsSession(p), false, p);
   }
 });
 
-test("guarded and checkout paths refresh the session", () => {
-  for (const p of ["/dashboard", "/dashboard/x", "/admin/orders", "/api/orders", "/clinics/checkout", "/clinics/checkout/abc", "/events/some-slug"]) {
+test("guarded, checkout, submit and course-detail paths refresh the session", () => {
+  for (const p of ["/dashboard", "/dashboard/x", "/admin/orders", "/api/orders", "/clinics/checkout", "/clinics/checkout/abc", "/events/submit", "/opportunities/submit", "/academy/courses/some-course"]) {
     assert.equal(needsSession(p), true, p);
   }
 });
