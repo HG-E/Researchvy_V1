@@ -62,6 +62,6 @@ export const copy = {
 
   cta: {
     ecosystem: "Your Research Deserves to Be Found",
-    body: "Right now, somewhere in the world, a researcher who needed your work just couldn't find it. Every month that changes nothing is a month your impact shrinks. That stops here.",
+    body: "Right now, someone who needs your findings can't find them. You don't have to publish more. You have to be findable. Start free with your Visibility Score, and go deeper when you're ready.",
   },
 } as const;
