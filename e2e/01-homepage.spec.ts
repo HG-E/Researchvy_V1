@@ -43,7 +43,7 @@ test.describe("Homepage", () => {
     // Wait for Framer Motion animations to complete
     await page.waitForTimeout(1500);
     for (const stat of ["38+", "≤20", "5", "100%"]) {
-      await expect(page.getByText(stat).first()).toBeVisible();
+      await expect(page.getByText(stat, { exact: true }).first()).toBeVisible();
     }
   });
 
@@ -53,7 +53,8 @@ test.describe("Homepage", () => {
     await expect(page.getByText(/certified on completion/i).first()).toBeVisible();
   });
 
-  test("image on right column loads (no broken img)", async ({ page }) => {
+  test("image on right column loads (no broken img)", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Hero photo is desktop-only (hidden below lg)");
     const heroImg = page.locator("section img").first();
     await expect(heroImg).toBeVisible();
     const naturalWidth = await heroImg.evaluate((img: HTMLImageElement) => img.naturalWidth);
@@ -66,30 +67,32 @@ test.describe("Homepage", () => {
     await expect(page.getByText(/three steps to research that gets found/i)).toBeVisible();
   });
 
+  // Scope to the journey section so we never match hidden or duplicate text elsewhere
+  const bridge = (page: import("@playwright/test").Page) =>
+    page.locator("section", { has: page.getByText(/three steps to research that gets found/i) });
+
+  async function expectStepCard(
+    page: import("@playwright/test").Page,
+    title: string,
+    price: RegExp,
+  ) {
+    const section = bridge(page);
+    await section.scrollIntoViewIfNeeded();
+    const heading = section.getByRole("heading", { name: title });
+    await expect(heading).toBeVisible();
+    await expect(section.getByText(price).first()).toBeVisible();
+  }
+
   test("Step 01 Visibility Scorecard card visible", async ({ page }) => {
-    await page.evaluate(() => window.scrollTo(0, 1400));
-    await page.waitForTimeout(800);
-    await expect(page.getByText("Visibility Scorecard").first()).toBeVisible();
+    await expectStepCard(page, "Visibility Scorecard", /free · 5 min/i);
   });
 
   test("Step 02 Digital Visibility Clinic card visible", async ({ page }) => {
-    const card = page.getByText("Digital Visibility Clinic").first();
-    await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600);
-    await expect(card).toBeVisible();
-    const price = page.getByText(/from \$79/i).first();
-    await price.scrollIntoViewIfNeeded();
-    await expect(price).toBeVisible();
+    await expectStepCard(page, "Digital Visibility Clinic", /from \$79/i);
   });
 
   test("Step 03 Private Consulting card visible", async ({ page }) => {
-    const card = page.getByText("Private Consulting").first();
-    await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(600);
-    await expect(card).toBeVisible();
-    const price = page.getByText(/from \$209/i).first();
-    await price.scrollIntoViewIfNeeded();
-    await expect(price).toBeVisible();
+    await expectStepCard(page, "Private Consulting", /from \$209/i);
   });
 
   test("impact narrative section renders journey steps", async ({ page }) => {
@@ -98,9 +101,9 @@ test.describe("Homepage", () => {
   });
 
   test("testimonials section has at least one name", async ({ page }) => {
-    const name = page.getByText(/Dr\. A\. Mensah/i).first();
+    // Desktop grid and mobile carousel both render the name; only one is visible per viewport
+    const name = page.getByText(/Dr\. A\. Mensah/i).locator("visible=true").first();
     await name.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(800);
     await expect(name).toBeVisible();
   });
 
