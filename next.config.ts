@@ -40,8 +40,8 @@ const nextConfig: NextConfig = {
       "default-src 'self'",
       // Next.js hydration + YouTube IFrame API script require unsafe-inline
       "script-src 'self' 'unsafe-inline' https://app.posthog.com https://eu.posthog.com https://www.youtube.com",
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self'",
       `img-src 'self' data: blob: https://res.cloudinary.com ${supabaseHostname ? `https://${supabaseHostname}` : "https://*.supabase.co"} https://images.unsplash.com https://i.ytimg.com`,
       // YouTube IFrame API creates youtube.com embeds; nocookie kept for direct <iframe> fallbacks + Bunny
       "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://iframe.mediadelivery.net",
