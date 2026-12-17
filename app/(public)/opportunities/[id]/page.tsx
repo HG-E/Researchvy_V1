@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { createSupabaseAdminClient, getServerUser } from "@/lib/auth/supabase";
+import { createSupabaseAdminClient } from "@/lib/auth/supabase";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { opportunitySchema, breadcrumbSchema } from "@/lib/seo/schemas";
 import { safeJsonLd } from "@/lib/seo/safeJsonLd";
 import { siteConfig } from "@/config/site";
 import { Calendar, ExternalLink, Banknote, ArrowLeft, Plane, Globe, Users } from "lucide-react";
-import { SaveOpportunityButton } from "@/components/opportunities/SaveOpportunityButton";
+import { OpportunitySaveSlot } from "@/components/opportunities/OpportunitySaveSlot";
 import type { ResearchOpportunity, OpportunityCategory } from "@/types/opportunity";
 
 function renderBody(raw: string): { __html: string } {
@@ -32,6 +32,9 @@ function renderBody(raw: string): { __html: string } {
 }
 
 export const revalidate = 120;
+
+// Render on first request, then serve from the CDN cache (ISR). Keeps this page static-cacheable.
+export async function generateStaticParams() { return []; }
 
 const CAT_META: Record<OpportunityCategory, { label: string; color: string; bg: string }> = {
   grant:          { label: "Grant",                   color: "#10B981", bg: "rgba(16,185,129,0.1)"  },
@@ -84,18 +87,6 @@ export default async function OpportunityDetailPage({ params }: Props) {
   const opp = data as ResearchOpportunity;
   const cat = CAT_META[opp.category] ?? CAT_META.other;
 
-  // Check if authenticated user has saved this opportunity (for initial button state)
-  const currentUser = await getServerUser();
-  let initialSaved  = false;
-  if (currentUser) {
-    const { data: saved } = await admin
-      .from("opportunity_saves")
-      .select("opportunity_id")
-      .eq("opportunity_id", opp.id)
-      .eq("user_id", currentUser.id)
-      .maybeSingle();
-    initialSaved = !!saved;
-  }
 
   // eslint-disable-next-line react-hooks/purity
   const now         = Date.now();
@@ -169,7 +160,7 @@ export default async function OpportunityDetailPage({ params }: Props) {
                 </h1>
                 {!isPast && (
                   <div className="flex-shrink-0 mt-1">
-                    <SaveOpportunityButton opportunityId={opp.id} initialSaved={initialSaved} />
+                    <OpportunitySaveSlot opportunityId={opp.id} />
                   </div>
                 )}
               </div>
