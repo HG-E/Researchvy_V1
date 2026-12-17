@@ -18,9 +18,9 @@ const FEARS = [
 ];
 
 const WINS = [
-  { metric: "h-index recovery",      detail: "Average 4-point h-index gain after correcting disambiguation alone" },
-  { metric: "Citation recapture",     detail: "23 citations recovered on average by fixing split Scopus profiles" },
-  { metric: "Google Scholar",         detail: "89% of researchers have at least one unclaimed or misattributed publication" },
+  { metric: "h-index recovery",      detail: "Correcting author disambiguation can restore publications missing from your h-index" },
+  { metric: "Citation recapture",     detail: "Merging split Scopus profiles can recover citations counted under the wrong name" },
+  { metric: "Google Scholar",         detail: "Unclaimed or misattributed publications are common, and fixing them takes minutes" },
   { metric: "ORCID integration",      detail: "A verified ORCID auto-attributes new citations across all linked platforms" },
 ];
 

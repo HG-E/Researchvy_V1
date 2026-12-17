@@ -229,14 +229,14 @@ function getInterpretation(score: number) {
     summary: "You are losing citations, collaboration opportunities, and career advancement to visibility problems that are entirely fixable. The gap is large but the fix is systematic, not dependent on producing more research.",
     gap: "Multiple dimensions are suppressing your metrics simultaneously. Fixing them in isolation produces limited results. A structured programme that addresses all dimensions together is significantly more effective than individual fixes.",
     clinicTitle: "This is the most common starting profile",
-    clinicBody: "The average participant enters at 38/100 and exits at 79/100 through the Digital Visibility Clinic.",
+    clinicBody: "The Digital Visibility Clinic starts with a full audit of your profile, then works through your gaps in order of impact.",
   };
   return {
     label: "Invisible",
     color: "#EF4444",
     bg: "rgba(239,68,68,0.08)",
     border: "rgba(239,68,68,0.3)",
-    summary: "Your research career is running at a fraction of its potential. Your impact is reaching perhaps 20–30% of the audience it should. This is not a reflection of your work's quality, it is a visibility infrastructure problem.",
+    summary: "Your research career is running at a fraction of its potential. Your work is likely reaching far fewer of the right people than it should. This is not a reflection of your work's quality, it is a visibility infrastructure problem.",
     gap: "The entire foundation needs to be built or rebuilt. Every dimension is suppressing every other. The good news: researchers at this starting point see the most dramatic transformation.",
     clinicTitle: "The Digital Visibility Clinic was built for exactly this starting position",
     clinicBody: "Session 1 alone, the full visibility audit, produces immediate, measurable changes that compound across the full programme.",
