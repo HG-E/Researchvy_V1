@@ -102,9 +102,14 @@ test.describe("Homepage", () => {
 
   test("testimonials section has at least one name", async ({ page }) => {
     // Desktop grid and mobile carousel both render the name; only one is visible per viewport
+    // The section is client-rendered and animates in on scroll, so on a slow mobile
+    // connection a single scroll-then-assert can run before it has mounted. Retry
+    // the scroll + visibility check together instead of asserting once.
     const name = page.getByText(/Dr\. A\. Mensah/i).locator("visible=true").first();
-    await name.scrollIntoViewIfNeeded();
-    await expect(name).toBeVisible();
+    await expect(async () => {
+      await name.scrollIntoViewIfNeeded({ timeout: 2_000 });
+      await expect(name).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
   });
 
   test("footer has contact email", async ({ page }) => {
