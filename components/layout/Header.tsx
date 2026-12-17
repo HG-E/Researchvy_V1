@@ -37,6 +37,7 @@ export function Header({ initialUser = null }: { initialUser?: HeaderUser | null
 
   useEffect(() => {
     const hasCookie = HAS_AUTH_COOKIE.test(document.cookie);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing with an external system (the auth cookie)
     if (!hasCookie) { setServerUser(null); setAuthPending(false); return; }
     if (serverUser) return;
     let cancelled = false;

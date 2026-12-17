@@ -54,6 +54,8 @@ export async function ClinicsUrgencyBanner({
 
   const spotsTaken       = await getSpotsTaken();
   const spotsLeft        = Math.max(0, digitalVisibilityClinic.capacity - spotsTaken - cohort.spotsAlreadyFilled);
+  // Server component, rendered per revalidation window — Date.now() is intentional here.
+  // eslint-disable-next-line react-hooks/purity
   const msToDeadline     = new Date(cohort.registrationDeadline + "T23:59:59").getTime() - Date.now();
   const daysToDeadline   = Math.ceil(msToDeadline / (1000 * 60 * 60 * 24));
   const isDeadlineClose  = daysToDeadline > 0 && daysToDeadline <= 5;

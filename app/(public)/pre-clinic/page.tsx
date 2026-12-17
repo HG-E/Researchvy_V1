@@ -51,7 +51,7 @@ export default function PreClinicPage() {
             style={{ backgroundColor: "rgba(16,185,129,0.04)", borderLeftColor: "#10B981" }}
           >
             <p className="text-sm leading-relaxed" style={{ color: "#1F2937" }}>
-              <strong style={{ color: "#111827" }}>Don't skip this step.</strong>{" "}
+              <strong style={{ color: "#111827" }}>Don&apos;t skip this step.</strong>{" "}
               {preClinic.keyMessage}
             </p>
           </div>
@@ -111,7 +111,7 @@ export default function PreClinicPage() {
         {/* Agenda */}
         <div id="agenda" className="mb-14 scroll-mt-32">
           <h2 className="text-2xl font-bold mb-6" style={{ fontFamily: "var(--font-serif)", color: "#111827" }}>
-            What we'll cover
+            What we&apos;ll cover
           </h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3">
             {preClinic.agenda.map((item) => (

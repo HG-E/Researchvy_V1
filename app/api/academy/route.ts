@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/auth/supabase";
-import { Resend } from "resend";
+import { lazyResend } from "@/lib/email/client";
 import { academyInterestConfirmation } from "@/lib/email/templates";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = lazyResend();
 
 export async function GET() {
   const supabase = await createSupabaseServerClient();

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Copy, CheckCircle, Clock, Loader2, AlertCircle, Check, ArrowRight, BookOpen, Users, Calendar } from "lucide-react";
 
 type Order = {
@@ -173,13 +174,13 @@ export function PaymentClient({ order, bundleName, formattedAmount, bankDetails 
             Go to My Clinics Dashboard
             <ArrowRight className="h-4 w-4" />
           </a>
-          <a
+          <Link
             href="/academy/courses"
             className="flex items-center justify-center gap-2 w-full rounded-xl border px-6 py-3.5 text-sm font-bold transition-all hover:border-[#334155]"
             style={{ borderColor: "#E2E8F0", color: "#111827" }}
           >
             Start Academy Level 1 (Free)
-          </a>
+          </Link>
         </div>
       </div>
     );

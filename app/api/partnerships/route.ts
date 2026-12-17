@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
+import { lazyResend } from "@/lib/email/client";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rate-limit";
@@ -8,7 +8,7 @@ function esc(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = lazyResend();
 
 const schema = z.object({
   contact_name:     z.string().min(2).max(100),
