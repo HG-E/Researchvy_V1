@@ -1,3 +1,4 @@
+import { cleanHttpUrl } from "@/lib/events/validate";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient, getServerUser } from "@/lib/auth/supabase";
 import { requireRole } from "@/lib/auth/permissions";
@@ -21,6 +22,9 @@ export async function PATCH(
   const updateData = Object.fromEntries(Object.entries(raw).filter(([k]) => ALLOWED.includes(k)));
   if (!Object.keys(updateData).length) return NextResponse.json({ error: "No valid fields provided" }, { status: 400 });
   const admin = createSupabaseAdminClient();
+  if ("apply_url" in updateData && !cleanHttpUrl(updateData.apply_url)) {
+    return NextResponse.json({ error: "apply_url must be a valid http(s) link" }, { status: 400 });
+  }
   const { error } = await admin.from("research_opportunities").update(updateData).eq("id", id);
   if (error) { console.error("[admin/opportunities] PATCH", error.message); return NextResponse.json({ error: "Failed to update opportunity" }, { status: 500 }); }
   return NextResponse.json({ success: true });

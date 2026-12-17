@@ -10,6 +10,7 @@ import { EventTypeBadge, EventFormatBadge } from "@/components/events/EventTypeB
 import { SaveEventButton } from "@/components/events/SaveEventButton";
 import { RSVPButton } from "@/components/events/RSVPButton";
 import type { AcademicEvent } from "@/types/event";
+import { eventZone, formatEventDate, formatEventDateTime } from "@/lib/events/time";
 
 export const revalidate = 60;
 
@@ -17,9 +18,6 @@ async function getEvent(slug: string): Promise<AcademicEvent | null> {
   try {
     const admin = createSupabaseAdminClient();
     const { data } = await admin.from("events").select("*").eq("slug", slug).in("status", ["published", "featured"]).single();
-    if (data) {
-      admin.from("events").update({ views_count: (data.views_count ?? 0) + 1 }).eq("id", data.id).then(() => {});
-    }
     return data as AcademicEvent | null;
   } catch { return null; }
 }
@@ -33,14 +31,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: event.short_description ?? event.description.slice(0, 160),
     path: `/events/${slug}`,
   });
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-}
-
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 function isUpcoming(date: string) { return new Date(date) > new Date(); }
@@ -57,6 +47,8 @@ export default async function EventDetailPage({
 
   const user  = await getServerUser();
   const admin = createSupabaseAdminClient();
+  const zone  = eventZone(event);
+  admin.from("events").update({ views_count: (event.views_count ?? 0) + 1 }).eq("id", event.id).then(() => {});
 
   let isSaved        = false;
   let userRegStatus: "registered" | "waitlisted" | "cancelled" | "attended" | null = null;
@@ -202,9 +194,9 @@ export default async function EventDetailPage({
                 <div className="flex items-start gap-2">
                   <Calendar className="h-4 w-4 mt-0.5 flex-shrink-0" style={{ color: "#2563EB" }} />
                   <div>
-                    <p className="text-sm font-semibold" style={{ color: "#111827" }}>{formatDate(event.start_date)}</p>
+                    <p className="text-sm font-semibold" style={{ color: "#111827" }}>{formatEventDate(event.start_date, zone)}</p>
                     {event.end_date && (
-                      <p className="text-xs mt-0.5" style={{ color: "#4B5563" }}>Ends {formatDate(event.end_date)}</p>
+                      <p className="text-xs mt-0.5" style={{ color: "#4B5563" }}>Ends {formatEventDate(event.end_date, zone)}</p>
                     )}
                     {event.timezone && <p className="text-[11px] mt-1" style={{ color: "#4B5563" }}>{event.timezone}</p>}
                   </div>
@@ -296,7 +288,7 @@ export default async function EventDetailPage({
                 <div>
                   <p className="text-sm font-semibold" style={{ color: "#111827" }}>Call for Papers open</p>
                   <p className="text-xs" style={{ color: "#4B5563" }}>
-                    Submission deadline: {formatDateTime(event.call_for_papers_deadline!)}
+                    Submission deadline: {formatEventDateTime(event.call_for_papers_deadline!, zone)}
                   </p>
                 </div>
                 {event.call_for_papers_url && (
@@ -452,11 +444,11 @@ export default async function EventDetailPage({
                   }}>
                   {isCompetitive
                     ? hasRegDeadline
-                      ? `Application closes ${formatDateTime(event.registration_deadline)}`
-                      : `Applications closed ${formatDateTime(event.registration_deadline)}`
+                      ? `Application closes ${formatEventDateTime(event.registration_deadline, zone)}`
+                      : `Applications closed ${formatEventDateTime(event.registration_deadline, zone)}`
                     : hasRegDeadline
-                    ? `Registration closes ${formatDateTime(event.registration_deadline)}`
-                    : `Registration closed ${formatDateTime(event.registration_deadline)}`}
+                    ? `Registration closes ${formatEventDateTime(event.registration_deadline, zone)}`
+                    : `Registration closed ${formatEventDateTime(event.registration_deadline, zone)}`}
                 </div>
               )}
 

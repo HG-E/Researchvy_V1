@@ -1,3 +1,4 @@
+import { safeSearchTerm } from "@/lib/events/validate";
 import { Suspense } from "react";
 import Link from "next/link";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
@@ -43,7 +44,8 @@ async function OpportunitiesResults({
 
   if (category) query = query.eq("category", category);
   if (level)    query = query.eq("target_level", level);
-  if (q)        query = query.or(`title.ilike.%${q}%,body.ilike.%${q}%,funder.ilike.%${q}%`);
+  const term = safeSearchTerm(q);
+  if (term) query = query.or(`title.ilike.%${term}%,body.ilike.%${term}%,funder.ilike.%${term}%`);
 
   const { data } = await query;
   const opps    = (data ?? []) as ResearchOpportunity[];
@@ -106,7 +108,7 @@ async function OpportunitiesResults({
                 Grants &amp; fellowships are being curated
               </h2>
               <p className="text-sm max-w-lg mx-auto mb-6 leading-relaxed" style={{ color: "#4B5563" }}>
-                We're building a comprehensive database of grants, fellowships, travel bursaries, and
+                We&apos;re building a comprehensive database of grants, fellowships, travel bursaries, and
                 calls for papers — curated specifically for African and global researchers. Know one? Submit it free.
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-3">

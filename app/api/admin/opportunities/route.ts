@@ -1,3 +1,4 @@
+import { cleanHttpUrl } from "@/lib/events/validate";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient, getServerUser } from "@/lib/auth/supabase";
 import { requireRole } from "@/lib/auth/permissions";
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest) {
   if (!body.title?.trim() || !body.apply_url?.trim() || !body.body?.trim()) {
     return NextResponse.json({ error: "title, apply_url, and body are required" }, { status: 400 });
   }
+  if (!cleanHttpUrl(body.apply_url)) {
+    return NextResponse.json({ error: "apply_url must be a valid http(s) link" }, { status: 400 });
+  }
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin
     .from("research_opportunities")
@@ -38,7 +42,7 @@ export async function POST(req: NextRequest) {
       funder:            body.funder?.trim() || null,
       value:             body.value?.trim()  || null,
       deadline:          body.deadline       || null,
-      apply_url:         body.apply_url.trim(),
+      apply_url:         cleanHttpUrl(body.apply_url) as string,
       target_level:      body.target_level ?? "all",
       is_published:      body.is_published  ?? false,
       is_featured:       body.is_featured   ?? false,

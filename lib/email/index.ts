@@ -53,7 +53,7 @@ export async function sendWelcomeEmail(opts: {
       Your path to global scholarly visibility starts here.
     </h1>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">
-      Hi ${opts.firstName},<br><br>
+      Hi ${escapeHtml(opts.firstName)},<br><br>
       Welcome to Researchvy — the platform built for researchers who want their work
       to be discovered, cited, and recognised globally.<br><br>
       You've just joined thousands of researchers transforming how the world finds
@@ -147,7 +147,7 @@ export async function sendEnrollmentWelcomeEmail(opts: {
       Level ${opts.courseLevel} Enrolled
     </span>
     <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 8px;line-height:1.3">
-      You're in, ${opts.firstName}.
+      You're in, ${escapeHtml(opts.firstName)}.
     </h1>
     <p style="color:#6B7280;font-size:15px;margin:0 0 24px">
       Your access to <strong style="color:#D1D5DB">${opts.courseName}</strong> is now active.
@@ -214,7 +214,7 @@ export async function sendDay2DripEmail(opts: { to: string; firstName: string })
 
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <h1 style="color:#F9FAFB;font-size:22px;font-weight:700;margin:0 0 16px;line-height:1.4">
-      Hi ${opts.firstName} — most researchers score between 25 and 45.
+      Hi ${escapeHtml(opts.firstName)} — most researchers score between 25 and 45.
     </h1>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 20px">
       The Researcher Visibility Scorecard takes 5 minutes and gives you an exact score
@@ -353,8 +353,8 @@ export async function sendLeadMagnetEmail(opts: {
     from:    FROM_TEAM,
     to:      [ADMIN_CC],
     subject: `New lead: ${opts.to}${opts.articleTitle ? ` from "${opts.articleTitle}"` : ""}`,
-    html: `<p>New lead captured:<br><strong>${opts.firstName}</strong> — ${opts.to}</p>
-           ${opts.articleTitle ? `<p>Source article: ${opts.articleTitle}</p>` : ""}`,
+    html: `<p>New lead captured:<br><strong>${escapeHtml(opts.firstName)}</strong> — ${escapeHtml(opts.to)}</p>
+           ${opts.articleTitle ? `<p>Source article: ${escapeHtml(opts.articleTitle)}</p>` : ""}`,
   }).catch(() => {});
 
   // Value email to the lead
@@ -374,7 +374,7 @@ export async function sendLeadMagnetEmail(opts: {
 
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">
-      Hi ${opts.firstName}, here's what every discoverable researcher knows.
+      Hi ${escapeHtml(opts.firstName)}, here's what every discoverable researcher knows.
     </h1>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">
       Most research goes unread — not because it isn't good, but because it isn't
@@ -460,13 +460,13 @@ export async function sendOrderSubmittedAdminAlert(opts: {
     <table width="100%" cellpadding="0" cellspacing="0">
       ${[
         ["Order",        opts.orderNumber],
-        ["Customer",     opts.userName],
-        ["Email",        opts.userEmail],
-        ...(opts.userPhone ? [["Phone", opts.userPhone]] : []),
+        ["Customer",     escapeHtml(opts.userName!)],
+        ["Email",        escapeHtml(opts.userEmail!)],
+        ...(opts.userPhone ? [["Phone", escapeHtml(opts.userPhone!)]] : []),
         ["Bundle",       opts.bundleName],
         ["Amount",       amt],
         ["Our reference", opts.reference],
-        ...(opts.submittedRef ? [["Their bank ref", opts.submittedRef]] : [["Their bank ref", "(not provided)"]]),
+        ...(opts.submittedRef ? [["Their bank ref", escapeHtml(opts.submittedRef!)]] : [["Their bank ref", "(not provided)"]]),
       ].map(([label, value]) => `
       <tr>
         <td style="padding:7px 0;font-size:12px;color:#9CA3AF;border-bottom:1px solid #F3F4F6;width:40%">${label}</td>
@@ -504,7 +504,7 @@ export async function sendPaymentReceivedEmail(opts: {
   reference:    string;
   submittedRef: string | null;
 }) {
-  const firstName = opts.userName.split(" ")[0] || opts.userName;
+  const firstName = escapeHtml(opts.userName.split(" ")[0] || opts.userName);
   const amt       = opts.currency === "ngn" ? `₦${opts.amount.toLocaleString("en-NG")}` : `$${opts.amount} USD`;
 
   const r = await resend();
@@ -547,7 +547,7 @@ export async function sendPaymentReceivedEmail(opts: {
         ["Bundle",        opts.bundleName],
         ["Amount",        amt],
         ["Your reference", opts.reference],
-        ...(opts.submittedRef ? [["Bank transaction ID", opts.submittedRef]] : []),
+        ...(opts.submittedRef ? [["Bank transaction ID", escapeHtml(opts.submittedRef!)]] : []),
       ].map(([label, value]) => `
       <tr>
         <td style="padding:6px 0;font-size:12px;color:#6B7280;border-bottom:1px solid #1E293B;width:45%">${label}</td>
@@ -603,7 +603,7 @@ export async function sendOrderConfirmedEmail(opts: {
       : `$${opts.amount} USD`;
   }
 
-  const firstName  = opts.userName.split(" ")[0] || opts.userName;
+  const firstName  = escapeHtml(opts.userName.split(" ")[0] || opts.userName);
   const bundleName = bundleLabel();
   const amountStr  = formatAmount();
   const cohortUrl  = `${SITE_URL}/dashboard/clinics`;
@@ -691,7 +691,7 @@ export async function sendOrderCancelledEmail(opts: {
   orderNumber: string;
   reason:      string;
 }) {
-  const firstName = opts.userName.split(" ")[0] || opts.userName;
+  const firstName = escapeHtml(opts.userName.split(" ")[0] || opts.userName);
 
   const r = await resend();
   await r.emails.send({
@@ -714,7 +714,7 @@ export async function sendOrderCancelledEmail(opts: {
     </h1>
     <p style="color:#9CA3AF;font-size:14px;line-height:1.7;margin:0 0 16px">
       Unfortunately we were unable to confirm a matching transfer for this order.
-      ${opts.reason ? `<br><br><strong style="color:#D1D5DB">Reason:</strong> ${opts.reason}` : ""}
+      ${opts.reason ? `<br><br><strong style="color:#D1D5DB">Reason:</strong> ${escapeHtml(opts.reason)}` : ""}
     </p>
     <p style="color:#9CA3AF;font-size:14px;line-height:1.7;margin:0">
       <strong style="color:#D1D5DB">What to do:</strong> If you've already made the transfer, please reply to this email with your bank's transaction receipt and we'll resolve it immediately.
@@ -759,7 +759,7 @@ function dripShell(body: string) {
 // ── Email 2: Cohort Prep (Day 1 after enrollment) ─────────────────────────────
 
 export async function sendCohortPrepEmail(opts: EnrollmentDripOpts) {
-  const firstName = opts.userName.split(" ")[0] || opts.userName;
+  const firstName = escapeHtml(opts.userName.split(" ")[0] || opts.userName);
   const r = await resend();
   await r.emails.send({
     from: FROM_TEAM, to: [opts.to], replyTo: REPLY_TO,
@@ -790,7 +790,7 @@ export async function sendCohortPrepEmail(opts: EnrollmentDripOpts) {
 // ── Email 3: Meet Your Cohort (Day 3) ─────────────────────────────────────────
 
 export async function sendMeetYourCohortEmail(opts: EnrollmentDripOpts) {
-  const firstName = opts.userName.split(" ")[0] || opts.userName;
+  const firstName = escapeHtml(opts.userName.split(" ")[0] || opts.userName);
   const r = await resend();
   await r.emails.send({
     from: FROM_TEAM, to: [opts.to], replyTo: REPLY_TO,
@@ -824,7 +824,7 @@ export async function sendMeetYourCohortEmail(opts: EnrollmentDripOpts) {
 // ── Email 4: Session 1 Reminder (2 days before session) ──────────────────────
 
 export async function sendSession1ReminderEmail(opts: EnrollmentDripOpts & { sessionTime: string; trackLabel: string }) {
-  const firstName = opts.userName.split(" ")[0] || opts.userName;
+  const firstName = escapeHtml(opts.userName.split(" ")[0] || opts.userName);
   const r = await resend();
   await r.emails.send({
     from: FROM_TEAM, to: [opts.to], replyTo: REPLY_TO,
@@ -858,7 +858,7 @@ export async function sendSession1ReminderEmail(opts: EnrollmentDripOpts & { ses
 // ── Email 5: What to Prepare (morning of Session 1) ──────────────────────────
 
 export async function sendWhatToPrepareEmail(opts: EnrollmentDripOpts & { sessionTime: string }) {
-  const firstName = opts.userName.split(" ")[0] || opts.userName;
+  const firstName = escapeHtml(opts.userName.split(" ")[0] || opts.userName);
   const checks = [
     "Stable internet (WiFi recommended)",
     "ORCID profile open in a browser tab",
@@ -908,9 +908,9 @@ export async function sendEventSubmitted(to: string, name: string, eventTitle: s
   <p style="color:#4B5563;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 40px;text-align:center">Researchvy Events</p>
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <p style="color:#60A5FA;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 16px">Submission Received</p>
-    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">Your event is under review, ${name?.split(" ")[0] ?? "there"}</h1>
+    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">Your event is under review, ${escapeHtml(name?.split(" ")[0] ?? "there")}</h1>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 20px">
-      We received your submission for <strong style="color:#D1D5DB">${eventTitle}</strong>.
+      We received your submission for <strong style="color:#D1D5DB">${escapeHtml(eventTitle)}</strong>.
       Our team reviews all submissions within 2 business days.
     </p>
     <a href="${SITE_URL}/events" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:14px 32px;border-radius:12px">Browse the Events Board →</a>
@@ -937,9 +937,9 @@ export async function sendEventApproved(to: string, name: string, eventTitle: st
   <p style="color:#4B5563;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 40px;text-align:center">Researchvy Events</p>
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <p style="color:#10B981;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 16px">Approved & Live</p>
-    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">Your event is now visible to researchers, ${name?.split(" ")[0] ?? "there"}</h1>
+    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">Your event is now visible to researchers, ${escapeHtml(name?.split(" ")[0] ?? "there")}</h1>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">
-      <strong style="color:#D1D5DB">${eventTitle}</strong> is now live on the Researchvy Events Board.
+      <strong style="color:#D1D5DB">${escapeHtml(eventTitle)}</strong> is now live on the Researchvy Events Board.
     </p>
     <a href="${SITE_URL}/events/${slug}" style="display:inline-block;background:#10B981;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:14px 32px;border-radius:12px">View Your Event →</a>
   </div>
@@ -965,11 +965,11 @@ export async function sendEventRejected(to: string, name: string, eventTitle: st
   <p style="color:#4B5563;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 40px;text-align:center">Researchvy Events</p>
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <p style="color:#F59E0B;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 16px">Submission Update</p>
-    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">We couldn't approve this submission, ${name?.split(" ")[0] ?? "there"}</h1>
+    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">We couldn't approve this submission, ${escapeHtml(name?.split(" ")[0] ?? "there")}</h1>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 20px">
-      After reviewing <strong style="color:#D1D5DB">${eventTitle}</strong>, we weren't able to publish it at this time.
+      After reviewing <strong style="color:#D1D5DB">${escapeHtml(eventTitle)}</strong>, we weren't able to publish it at this time.
     </p>
-    ${reason ? `<div style="background:#1E293B;border-left:3px solid #F59E0B;border-radius:8px;padding:16px 18px;margin-bottom:24px"><p style="color:#6B7280;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 6px">Reviewer Note</p><p style="color:#D1D5DB;font-size:14px;line-height:1.7;margin:0">${reason}</p></div>` : ""}
+    ${reason ? `<div style="background:#1E293B;border-left:3px solid #F59E0B;border-radius:8px;padding:16px 18px;margin-bottom:24px"><p style="color:#6B7280;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 6px">Reviewer Note</p><p style="color:#D1D5DB;font-size:14px;line-height:1.7;margin:0">${escapeHtml(reason)}</p></div>` : ""}
     <a href="${SITE_URL}/dashboard/events" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:14px 32px;border-radius:12px">View My Submissions →</a>
   </div>
   <div style="text-align:center;padding-top:24px;border-top:1px solid #1E293B">
@@ -995,9 +995,9 @@ export async function sendEventRSVP(to: string, name: string, eventTitle: string
   <p style="color:#4B5563;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 40px;text-align:center">Researchvy Events</p>
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <p style="color:${isWaitlisted ? "#F59E0B" : "#10B981"};font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 16px">${isWaitlisted ? "Waitlist Confirmed" : "RSVP Confirmed"}</p>
-    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">${isWaitlisted ? "You're on the waitlist" : "You're registered"}, ${name?.split(" ")[0] ?? "there"}</h1>
+    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">${isWaitlisted ? "You're on the waitlist" : "You're registered"}, ${escapeHtml(name?.split(" ")[0] ?? "there")}</h1>
     <div style="background:#1E293B;border-radius:12px;padding:18px;margin-bottom:24px">
-      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0 0 4px">${eventTitle}</p>
+      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0 0 4px">${escapeHtml(eventTitle)}</p>
       <p style="color:#9CA3AF;font-size:14px;margin:0">${eventDate}</p>
     </div>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">
@@ -1030,9 +1030,9 @@ export async function sendOpportunitySubmitted(to: string, name: string, oppTitl
   <p style="color:#4B5563;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 40px;text-align:center">Researchvy Opportunities</p>
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <p style="color:#2563EB;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 16px">Submission Received</p>
-    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">Thanks, ${name?.split(" ")[0] ?? "there"}</h1>
+    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">Thanks, ${escapeHtml(name?.split(" ")[0] ?? "there")}</h1>
     <div style="background:#1E293B;border-radius:12px;padding:18px;margin-bottom:24px">
-      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0">${oppTitle}</p>
+      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0">${escapeHtml(oppTitle)}</p>
     </div>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">
       Your opportunity submission is under review. Our team will check details and make it live on the board — usually within 48 hours.
@@ -1061,9 +1061,9 @@ export async function sendOpportunityApproved(to: string, name: string, oppTitle
   <p style="color:#4B5563;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 40px;text-align:center">Researchvy Opportunities</p>
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <p style="color:#10B981;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 16px">Approved &amp; Live</p>
-    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">Your submission is now live, ${name?.split(" ")[0] ?? "there"}</h1>
+    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">Your submission is now live, ${escapeHtml(name?.split(" ")[0] ?? "there")}</h1>
     <div style="background:#1E293B;border-radius:12px;padding:18px;margin-bottom:24px">
-      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0">${oppTitle}</p>
+      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0">${escapeHtml(oppTitle)}</p>
     </div>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">
       Researchers across the Researchvy community can now discover and apply. Thank you for contributing to the board.
@@ -1083,7 +1083,7 @@ export async function sendOpportunityRejected(to: string, name: string, oppTitle
   const noteBlock = reason
     ? `<div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:12px;padding:18px;margin-bottom:24px">
       <p style="color:#D97706;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px">Reviewer Note</p>
-      <p style="color:#9CA3AF;font-size:14px;line-height:1.7;margin:0">${reason}</p>
+      <p style="color:#9CA3AF;font-size:14px;line-height:1.7;margin:0">${escapeHtml(reason)}</p>
     </div>`
     : "";
   await r.emails.send({
@@ -1098,9 +1098,9 @@ export async function sendOpportunityRejected(to: string, name: string, oppTitle
   <p style="color:#4B5563;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 40px;text-align:center">Researchvy Opportunities</p>
   <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:40px;margin-bottom:32px">
     <p style="color:#F59E0B;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 16px">Submission Update</p>
-    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">We could not approve this one, ${name?.split(" ")[0] ?? "there"}</h1>
+    <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">We could not approve this one, ${escapeHtml(name?.split(" ")[0] ?? "there")}</h1>
     <div style="background:#1E293B;border-radius:12px;padding:18px;margin-bottom:24px">
-      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0">${oppTitle}</p>
+      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0">${escapeHtml(oppTitle)}</p>
     </div>
     ${noteBlock}
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">
@@ -1149,7 +1149,7 @@ export async function sendRSVPConfirmation(
     <h1 style="color:#F9FAFB;font-size:22px;font-weight:700;margin:0 0 16px;line-height:1.3">Hi ${firstName} — here's your confirmation.</h1>
     <div style="background:#1E293B;border-radius:12px;padding:18px;margin-bottom:24px">
       <p style="color:#9CA3AF;font-size:12px;margin:0 0 4px;text-transform:uppercase;letter-spacing:2px">Event</p>
-      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0">${eventTitle}</p>
+      <p style="color:#F9FAFB;font-size:16px;font-weight:600;margin:0">${escapeHtml(eventTitle)}</p>
     </div>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">${statusDetail}</p>
     <a href="${SITE_URL}/events/${eventSlug}"
@@ -1302,10 +1302,10 @@ export async function sendDeadlineReminderEmail(opts: {
     </div>
 
     <h1 style="color:#F9FAFB;font-size:22px;font-weight:700;margin:0 0 12px;line-height:1.3">
-      Don't miss this opportunity, ${opts.firstName}
+      Don't miss this opportunity, ${escapeHtml(opts.firstName)}
     </h1>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.7;margin:0 0 20px">
-      <strong style="color:#F9FAFB">${opts.oppTitle}</strong> closes on
+      <strong style="color:#F9FAFB">${escapeHtml(opts.oppTitle)}</strong> closes on
       <strong style="color:${isUrgent ? "#F87171" : "#F9FAFB"}">${deadlineDate}</strong>.
     </p>
 
@@ -1450,7 +1450,7 @@ export async function sendScorecardLeadEmail(opts: {
     <p style="color:#F9FAFB;font-size:64px;font-weight:800;margin:0 0 4px;line-height:1">${opts.score}</p>
     <p style="color:${color};font-size:16px;font-weight:700;margin:0 0 16px">${tLabel}</p>
     <p style="color:#9CA3AF;font-size:14px;line-height:1.7;margin:0">
-      Hi ${opts.firstName}, here is your complete visibility breakdown and your highest-priority gaps.
+      Hi ${escapeHtml(opts.firstName)}, here is your complete visibility breakdown and your highest-priority gaps.
     </p>
   </div>
 
@@ -1561,7 +1561,7 @@ export async function sendWaitlistConfirmationEmail(opts: {
       Waitlist Confirmed
     </p>
     <h1 style="color:#F9FAFB;font-size:24px;font-weight:700;margin:0 0 16px;line-height:1.3">
-      You're on the list, ${opts.firstName}.
+      You're on the list, ${escapeHtml(opts.firstName)}.
     </h1>
     <p style="color:#9CA3AF;font-size:15px;line-height:1.8;margin:0 0 24px">
       The current cohort is full. We'll email you as soon as registration opens for the next Digital Visibility Clinic cohort — you'll be among the first to know.
@@ -1606,7 +1606,7 @@ export async function sendWaitlistConfirmationEmail(opts: {
       from:    FROM_TEAM,
       to:      [ADMIN_CC],
       subject: `New waitlist signup: ${opts.firstName} <${opts.to}>`,
-      html:    `<p>New waitlist signup:<br><strong>${opts.firstName}</strong> — ${opts.to}</p><p>Digital Visibility Clinic</p>`,
+      html:    `<p>New waitlist signup:<br><strong>${escapeHtml(opts.firstName)}</strong> — ${escapeHtml(opts.to)}</p><p>Digital Visibility Clinic</p>`,
     }),
   ]);
 }
@@ -1667,7 +1667,7 @@ export async function sendScorecardAdminAlert(opts: {
       <p style="color:${color};font-size:11px;font-weight:700;margin:4px 0 0;text-transform:uppercase">${tLabel}</p>
     </div>
     <div>
-      <p style="color:#F9FAFB;font-size:16px;font-weight:700;margin:0 0 4px">${opts.name}</p>
+      <p style="color:#F9FAFB;font-size:16px;font-weight:700;margin:0 0 4px">${escapeHtml(opts.name)}</p>
       <p style="color:#60A5FA;font-size:14px;margin:0 0 8px">
         <a href="mailto:${opts.email}" style="color:#60A5FA">${opts.email}</a>
       </p>

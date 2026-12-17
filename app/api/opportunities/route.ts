@@ -1,3 +1,4 @@
+import { safeSearchTerm, cleanHttpUrl } from "@/lib/events/validate";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient, getServerUser } from "@/lib/auth/supabase";
 import { sendOpportunitySubmitted } from "@/lib/email/index";
@@ -27,7 +28,8 @@ export async function GET(req: NextRequest) {
   if (category)  query = query.eq("category", category);
   if (level)     query = query.eq("target_level", level);
   if (upcoming)  query = query.gte("deadline", new Date().toISOString().split("T")[0]);
-  if (search)    query = query.or(`title.ilike.%${search}%,body.ilike.%${search}%,funder.ilike.%${search}%`);
+  const term = safeSearchTerm(search);
+  if (term) query = query.or(`title.ilike.%${term}%,body.ilike.%${term}%,funder.ilike.%${term}%`);
 
   const { data, error } = await query;
   if (error) return NextResponse.json({ error: "Failed to load opportunities." }, { status: 500 });
@@ -53,6 +55,9 @@ export async function POST(req: NextRequest) {
   if (!category)          return NextResponse.json({ error: "Category is required." }, { status: 422 });
   if (!apply_url?.trim()) return NextResponse.json({ error: "Application URL is required." }, { status: 422 });
 
+  const applyUrl = cleanHttpUrl(apply_url);
+  if (!applyUrl) return NextResponse.json({ error: "Application URL must be a valid http(s) link." }, { status: 422 });
+
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin
     .from("research_opportunities")
@@ -63,7 +68,7 @@ export async function POST(req: NextRequest) {
       funder:            body.funder?.trim()   || null,
       value:             body.value?.trim()    || null,
       deadline:          body.deadline         || null,
-      apply_url:         apply_url.trim(),
+      apply_url:         applyUrl,
       target_level:      body.target_level     ?? "all",
       is_published:      false,
       submission_status: "pending",

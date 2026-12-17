@@ -1,3 +1,4 @@
+import { safeNextPath } from "@/lib/utils/safeNext";
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -59,7 +60,7 @@ export async function updateSession(request: NextRequest) {
     if (next) {
       try {
         const decoded = decodeURIComponent(next);
-        if (decoded.startsWith("/") && !decoded.startsWith("//")) dest = decoded;
+        dest = safeNextPath(decoded);
       } catch { /* malformed encoding — keep default */ }
     }
     const redirectUrl = request.nextUrl.clone();

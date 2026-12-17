@@ -1,3 +1,4 @@
+import { safeNextPath } from "@/lib/utils/safeNext";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/auth/supabase";
 import { generateUniqueUsername } from "@/lib/utils/username";
@@ -11,8 +12,7 @@ import { generateUniqueUsername } from "@/lib/utils/username";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
-  const raw  = searchParams.get("next") ?? "/dashboard";
-  const next = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
+  const next = safeNextPath(searchParams.get("next"));
 
   if (code) {
     const supabase = await createSupabaseServerClient();

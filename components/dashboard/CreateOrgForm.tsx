@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { slugify } from "@/lib/orgs";
+import { slugify } from "@/lib/slugify";
 
 const input =
   "w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-60";

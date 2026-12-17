@@ -7,6 +7,7 @@ export type EventType =
   | "lecture"
   | "panel"
   | "hackathon"
+  | "meeting"
   | "other";
 
 export type EventFormat = "in-person" | "virtual" | "hybrid";

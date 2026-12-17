@@ -5,7 +5,7 @@ import { sendPushToUser } from "@/lib/notifications/push";
 
 function dayWindow(daysFromNow: number): { start: string; end: string } {
   const start = new Date();
-  start.setDate(start.getDate() + daysFromNow - 1);
+  start.setDate(start.getDate() + daysFromNow); // 1 = tomorrow
   start.setHours(0, 0, 0, 0);
   const end = new Date(start);
   end.setHours(23, 59, 59, 999);
@@ -153,43 +153,36 @@ export async function GET(req: NextRequest) {
       .maybeSingle();
     if (alreadySent) continue;
 
-    // Only notify users who have explicitly opted in to event notifications.
-    // Defaulting to true for all users causes inbox noise at scale (Item 37).
-    const { data: optedInPrefs } = await admin
-      .from("notification_preferences")
-      .select("user_id, email_events, push_events, inapp_events")
-      .or("inapp_events.eq.true,push_events.eq.true") as { data: EventPref[] | null };
-
-    if (!optedInPrefs?.length) {
-      await admin.from("reminder_log").insert({ event_id: evt.id, milestone: "evt_1d" });
-      results.events++;
-      continue;
-    }
-
-    const optedInUserIds = optedInPrefs.map((p) => p.user_id);
-    const prefMap = new Map<string, EventPref>(optedInPrefs.map((p) => [p.user_id, p]));
-
-    const { data: optedInUsers } = await admin
-      .from("users")
-      .select("id, email, full_name")
-      .in("id", optedInUserIds);
+    // Only people who showed interest in THIS event: registered or saved it.
+    const [regs, saves] = await Promise.all([
+      admin.from("event_registrations").select("user_id").eq("event_id", evt.id).eq("status", "registered"),
+      admin.from("event_saves").select("user_id").eq("event_id", evt.id),
+    ]);
+    const userIds = [...new Set(
+      [...(regs.data ?? []), ...(saves.data ?? [])].map((r) => r.user_id as string | null).filter((id): id is string => !!id),
+    )];
 
     const title = `Tomorrow: ${evt.title}`;
     const body  = `The event "${evt.title}" starts tomorrow. Don't miss it!`;
     const href  = `/events/${evt.slug ?? evt.id}`;
 
-    const inappRows = (optedInUsers ?? [])
-      .filter((u) => prefMap.get(u.id as string)?.inapp_events)
-      .map((u) => ({ user_id: u.id, type: "event_tomorrow", title, body, href, read: false }));
+    for (let i = 0; i < userIds.length; i += 200) {
+      const chunk = userIds.slice(i, i + 200);
+      const { data: rawPrefs } = await admin
+        .from("notification_preferences")
+        .select("user_id, email_events, push_events, inapp_events")
+        .in("user_id", chunk) as { data: EventPref[] | null };
+      const prefMap = new Map((rawPrefs ?? []).map((p) => [p.user_id, p]));
 
-    for (let i = 0; i < inappRows.length; i += 500) {
-      await admin.from("notifications").insert(inappRows.slice(i, i + 500));
-    }
+      // No preference row yet = notify (they asked for this event).
+      const inappRows = chunk
+        .filter((uid) => prefMap.get(uid)?.inapp_events ?? true)
+        .map((user_id) => ({ user_id, type: "event_tomorrow", title, body, href, read: false }));
+      if (inappRows.length) await admin.from("notifications").insert(inappRows);
 
-    for (const user of optedInUsers ?? []) {
-      const p = prefMap.get(user.id as string);
-      if (p?.push_events) {
-        try { await sendPushToUser(user.id as string, { title, body, href }); results.pushes++; }
+      for (const uid of chunk) {
+        if (!(prefMap.get(uid)?.push_events ?? true)) continue;
+        try { await sendPushToUser(uid, { title, body, href }); results.pushes++; }
         catch { results.errors++; }
       }
     }

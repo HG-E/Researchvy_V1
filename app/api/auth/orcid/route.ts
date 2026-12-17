@@ -1,3 +1,4 @@
+import { safeNextPath } from "@/lib/utils/safeNext";
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/auth/supabase";
 import { randomBytes } from "crypto";
@@ -12,8 +13,7 @@ export async function GET(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
-  const rawNext = searchParams.get("next") ?? "";
-  const next    = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
+  const next = safeNextPath(searchParams.get("next"));
 
   // Determine if user is already authenticated (profile linking vs sign-in flow)
   const supabase = await createSupabaseServerClient();

@@ -1,5 +1,6 @@
 "use client";
 
+import { safeNextPath } from "@/lib/utils/safeNext";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -56,8 +57,7 @@ export function SignInForm() {
   const [authError, setAuthError] = useState("");
   const [shake, setShake] = useState(false);
 
-  const rawNext  = searchParams.get("next") ?? "";
-  const nextPath = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
+  const nextPath = safeNextPath(searchParams.get("next"));
 
   const {
     register,
@@ -240,7 +240,7 @@ export function SignInForm() {
             Don&apos;t have an account?{" "}
             <Link
               href={
-                rawNext.includes("clinics/checkout")
+                nextPath.includes("clinics/checkout")
                   ? `/signup?next=${encodeURIComponent(nextPath)}&from=clinic`
                   : "/signup"
               }

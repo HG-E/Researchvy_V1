@@ -1,3 +1,4 @@
+import { safeSearchTerm } from "@/lib/events/validate";
 import Link from "next/link";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { createSupabaseAdminClient, getServerUser } from "@/lib/auth/supabase";
@@ -60,7 +61,8 @@ export default async function OpportunitiesPage({ searchParams }: Props) {
     .limit(100);
 
   if (category) query = query.eq("category", category);
-  if (q)        query = query.or(`title.ilike.%${q}%,body.ilike.%${q}%,funder.ilike.%${q}%`);
+  const term = safeSearchTerm(q);
+  if (term) query = query.or(`title.ilike.%${term}%,body.ilike.%${term}%,funder.ilike.%${term}%`);
 
   const { data } = await query;
   const opps     = (data ?? []) as Opp[];

@@ -2,18 +2,7 @@ import Link from "next/link";
 import { Calendar, MapPin, Users, ExternalLink, Star, Plane, Lock } from "lucide-react";
 import { EventTypeBadge, EventFormatBadge } from "./EventTypeBadge";
 import type { AcademicEvent } from "@/types/event";
-
-function formatEventDate(start: string, end?: string | null) {
-  const s = new Date(start);
-  const opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
-  if (!end) return s.toLocaleDateString("en-GB", opts);
-  const e = new Date(end);
-  if (s.toDateString() === e.toDateString()) return s.toLocaleDateString("en-GB", opts);
-  if (s.getMonth() === e.getMonth() && s.getFullYear() === e.getFullYear()) {
-    return `${s.getDate()}–${e.toLocaleDateString("en-GB", opts)}`;
-  }
-  return `${s.toLocaleDateString("en-GB", opts)} – ${e.toLocaleDateString("en-GB", opts)}`;
-}
+import { eventZone, formatEventRange } from "@/lib/events/time";
 
 function isUpcoming(date: string) { return new Date(date) > new Date(); }
 function isPast(date: string)     { return new Date(date) < new Date(); }
@@ -89,7 +78,7 @@ export function EventCard({ event }: { event: AcademicEvent }) {
         <div className="space-y-1.5 mb-4">
           <div className="flex items-center gap-1.5 text-xs" style={{ color: "#4B5563" }}>
             <Calendar className="h-3 w-3 flex-shrink-0" />
-            <span>{formatEventDate(event.start_date, event.end_date)}</span>
+            <span>{formatEventRange(event.start_date, event.end_date, eventZone(event))}</span>
           </div>
           {event.location && (
             <div className="flex items-center gap-1.5 text-xs" style={{ color: "#4B5563" }}>

@@ -1,4 +1,7 @@
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
+import { slugify } from "@/lib/slugify";
+
+export { slugify };
 
 // ── Types & constants ────────────────────────────────────────────────────────
 
@@ -42,17 +45,6 @@ const RESERVED_SLUGS = new Set([
 
 export const SLUG_RE  = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
 const EMAIL_RE = /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/;
-
-export function slugify(input: string): string {
-  return input
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 40)
-    .replace(/-+$/g, "");
-}
 
 export function isReservedSlug(slug: string): boolean {
   return RESERVED_SLUGS.has(slug);

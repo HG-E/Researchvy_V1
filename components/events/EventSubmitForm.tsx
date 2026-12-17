@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TimezoneField } from "@/components/events/TimezoneField";
 import { useRouter } from "next/navigation";
 import { CheckCircle } from "lucide-react";
 import type { EventType, EventFormat, EventRegistrationType, EventTargetAudience } from "@/types/event";
@@ -15,7 +16,7 @@ const EVENT_TYPES: { value: EventType; label: string }[] = [
   { value: "webinar",     label: "Webinar"     },
   { value: "lecture",     label: "Lecture"     },
   { value: "panel",       label: "Panel"       },
-  { value: "hackathon",   label: "Hackathon"   },
+  { value: "hackathon",   label: "Hackathon"   }, { value: "meeting", label: "Meeting" },
   { value: "other",       label: "Other"       },
 ];
 
@@ -63,6 +64,7 @@ export function EventSubmitForm() {
     format:                   "in-person" as EventFormat,
     location:                 "",
     venue:                    "",
+    timezone:                 "",
     start_date:               "",
     end_date:                 "",
     registration_deadline:    "",
@@ -189,21 +191,21 @@ export function EventSubmitForm() {
       {step === 1 && (
         <div className="space-y-5">
           <div>
-            <label style={labelStyle}>Event title *</label>
-            <input style={inputStyle} value={form.title} onChange={(e) => set("title", e.target.value)}
+            <label htmlFor="ev-field-1" style={labelStyle}>Event title *</label>
+            <input id="ev-field-1" style={inputStyle} value={form.title} onChange={(e) => set("title", e.target.value)}
               placeholder="e.g. 3rd Annual African Science Communication Symposium" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>Event type *</label>
-              <select style={inputStyle} value={form.event_type} onChange={(e) => set("event_type", e.target.value)}>
+              <label htmlFor="ev-field-2" style={labelStyle}>Event type *</label>
+              <select id="ev-field-2" style={inputStyle} value={form.event_type} onChange={(e) => set("event_type", e.target.value)}>
                 {EVENT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>
             </div>
             <div>
-              <label style={labelStyle}>Format *</label>
-              <select style={inputStyle} value={form.format} onChange={(e) => set("format", e.target.value)}>
+              <label htmlFor="ev-field-3" style={labelStyle}>Format *</label>
+              <select id="ev-field-3" style={inputStyle} value={form.format} onChange={(e) => set("format", e.target.value)}>
                 <option value="in-person">In-Person</option>
                 <option value="virtual">Virtual</option>
                 <option value="hybrid">Hybrid</option>
@@ -212,14 +214,14 @@ export function EventSubmitForm() {
           </div>
 
           <div>
-            <label style={labelStyle}>One-line summary</label>
-            <input style={inputStyle} value={form.short_description} onChange={(e) => set("short_description", e.target.value)}
+            <label htmlFor="ev-field-4" style={labelStyle}>One-line summary</label>
+            <input id="ev-field-4" style={inputStyle} value={form.short_description} onChange={(e) => set("short_description", e.target.value)}
               placeholder="Brief description shown on event cards (max 160 chars)" maxLength={160} />
           </div>
 
           <div>
-            <label style={labelStyle}>Full description *</label>
-            <textarea
+            <label htmlFor="ev-field-5" style={labelStyle}>Full description *</label>
+            <textarea id="ev-field-5"
               style={{ ...inputStyle, minHeight: "140px", resize: "vertical" }}
               value={form.description}
               onChange={(e) => set("description", e.target.value)}
@@ -229,40 +231,40 @@ export function EventSubmitForm() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>Location / City</label>
-              <input style={inputStyle} value={form.location} onChange={(e) => set("location", e.target.value)}
+              <label htmlFor="ev-field-6" style={labelStyle}>Location / City</label>
+              <input id="ev-field-6" style={inputStyle} value={form.location} onChange={(e) => set("location", e.target.value)}
                 placeholder={form.format === "virtual" ? "Online" : "e.g. Abuja, Nigeria"} />
             </div>
             <div>
-              <label style={labelStyle}>Venue / Platform</label>
-              <input style={inputStyle} value={form.venue} onChange={(e) => set("venue", e.target.value)}
+              <label htmlFor="ev-field-7" style={labelStyle}>Venue / Platform</label>
+              <input id="ev-field-7" style={inputStyle} value={form.venue} onChange={(e) => set("venue", e.target.value)}
                 placeholder={form.format === "virtual" ? "e.g. Zoom, Google Meet" : "e.g. University Auditorium"} />
             </div>
           </div>
 
           <div>
-            <label style={labelStyle}>Target audience</label>
-            <select style={inputStyle} value={form.target_audience} onChange={(e) => set("target_audience", e.target.value)}>
+            <label htmlFor="ev-field-8" style={labelStyle}>Target audience</label>
+            <select id="ev-field-8" style={inputStyle} value={form.target_audience} onChange={(e) => set("target_audience", e.target.value)}>
               {AUDIENCES.map((a) => <option key={a.value} value={a.value}>{a.label}</option>)}
             </select>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>Organizer name *</label>
-              <input style={inputStyle} value={form.organizer_name} onChange={(e) => set("organizer_name", e.target.value)}
+              <label htmlFor="ev-field-9" style={labelStyle}>Organizer name *</label>
+              <input id="ev-field-9" style={inputStyle} value={form.organizer_name} onChange={(e) => set("organizer_name", e.target.value)}
                 placeholder="Your institution or organization" />
             </div>
             <div>
-              <label style={labelStyle}>Organizer email</label>
-              <input type="email" style={inputStyle} value={form.organizer_email} onChange={(e) => set("organizer_email", e.target.value)}
+              <label htmlFor="ev-field-10" style={labelStyle}>Organizer email</label>
+              <input id="ev-field-10" type="email" style={inputStyle} value={form.organizer_email} onChange={(e) => set("organizer_email", e.target.value)}
                 placeholder="contact@organization.com" />
             </div>
           </div>
 
           <div>
-            <label style={labelStyle}>Disciplines (comma-separated)</label>
-            <input style={inputStyle} value={form.disciplines} onChange={(e) => set("disciplines", e.target.value)}
+            <label htmlFor="ev-field-11" style={labelStyle}>Disciplines (comma-separated)</label>
+            <input id="ev-field-11" style={inputStyle} value={form.disciplines} onChange={(e) => set("disciplines", e.target.value)}
               placeholder="e.g. Public Health, Epidemiology, Molecular Biology" />
           </div>
 
@@ -287,20 +289,22 @@ export function EventSubmitForm() {
       {/* Step 2 — Dates & registration */}
       {step === 2 && (
         <div className="space-y-5">
+          <TimezoneField value={form.timezone} onChange={(tz) => set("timezone", tz)} style={inputStyle} labelStyle={labelStyle} />
+
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>Start date *</label>
-              <input type="datetime-local" style={inputStyle} value={form.start_date} onChange={(e) => set("start_date", e.target.value)} />
+              <label htmlFor="ev-field-12" style={labelStyle}>Start date *</label>
+              <input id="ev-field-12" type="datetime-local" style={inputStyle} value={form.start_date} onChange={(e) => set("start_date", e.target.value)} />
             </div>
             <div>
-              <label style={labelStyle}>End date</label>
-              <input type="datetime-local" style={inputStyle} value={form.end_date} onChange={(e) => set("end_date", e.target.value)} />
+              <label htmlFor="ev-field-13" style={labelStyle}>End date</label>
+              <input id="ev-field-13" type="datetime-local" style={inputStyle} value={form.end_date} onChange={(e) => set("end_date", e.target.value)} />
             </div>
           </div>
 
           <div>
-            <label style={labelStyle}>Registration deadline</label>
-            <input type="datetime-local" style={inputStyle} value={form.registration_deadline}
+            <label htmlFor="ev-field-14" style={labelStyle}>Registration deadline</label>
+            <input id="ev-field-14" type="datetime-local" style={inputStyle} value={form.registration_deadline}
               onChange={(e) => set("registration_deadline", e.target.value)} />
           </div>
 
@@ -329,15 +333,15 @@ export function EventSubmitForm() {
 
           {form.registration_type === "external" && (
             <div>
-              <label style={labelStyle}>Registration URL *</label>
-              <input type="url" style={inputStyle} value={form.registration_url} onChange={(e) => set("registration_url", e.target.value)}
+              <label htmlFor="ev-field-15" style={labelStyle}>Registration URL *</label>
+              <input id="ev-field-15" type="url" style={inputStyle} value={form.registration_url} onChange={(e) => set("registration_url", e.target.value)}
                 placeholder="https://eventbrite.com/..." />
             </div>
           )}
 
           <div>
-            <label style={labelStyle}>Event website</label>
-            <input type="url" style={inputStyle} value={form.website_url} onChange={(e) => set("website_url", e.target.value)}
+            <label htmlFor="ev-field-16" style={labelStyle}>Event website</label>
+            <input id="ev-field-16" type="url" style={inputStyle} value={form.website_url} onChange={(e) => set("website_url", e.target.value)}
               placeholder="https://yourconference.com" />
           </div>
 
@@ -353,12 +357,12 @@ export function EventSubmitForm() {
             {!form.is_free && (
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label style={labelStyle}>Fee amount</label>
-                  <input type="number" style={inputStyle} value={form.fee_amount} onChange={(e) => set("fee_amount", e.target.value)} placeholder="0" min="0" />
+                  <label htmlFor="ev-field-17" style={labelStyle}>Fee amount</label>
+                  <input id="ev-field-17" type="number" style={inputStyle} value={form.fee_amount} onChange={(e) => set("fee_amount", e.target.value)} placeholder="0" min="0" />
                 </div>
                 <div>
-                  <label style={labelStyle}>Currency</label>
-                  <select style={inputStyle} value={form.fee_currency} onChange={(e) => set("fee_currency", e.target.value)}>
+                  <label htmlFor="ev-field-18" style={labelStyle}>Currency</label>
+                  <select id="ev-field-18" style={inputStyle} value={form.fee_currency} onChange={(e) => set("fee_currency", e.target.value)}>
                     <option value="NGN">NGN</option>
                     <option value="USD">USD</option>
                     <option value="GBP">GBP</option>
@@ -371,13 +375,13 @@ export function EventSubmitForm() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label style={labelStyle}>Call for Papers URL</label>
-              <input type="url" style={inputStyle} value={form.call_for_papers_url} onChange={(e) => set("call_for_papers_url", e.target.value)}
+              <label htmlFor="ev-field-19" style={labelStyle}>Call for Papers URL</label>
+              <input id="ev-field-19" type="url" style={inputStyle} value={form.call_for_papers_url} onChange={(e) => set("call_for_papers_url", e.target.value)}
                 placeholder="https://easychair.org/..." />
             </div>
             <div>
-              <label style={labelStyle}>CFP Deadline</label>
-              <input type="datetime-local" style={inputStyle} value={form.call_for_papers_deadline}
+              <label htmlFor="ev-field-20" style={labelStyle}>CFP Deadline</label>
+              <input id="ev-field-20" type="datetime-local" style={inputStyle} value={form.call_for_papers_deadline}
                 onChange={(e) => set("call_for_papers_deadline", e.target.value)} />
             </div>
           </div>
@@ -396,8 +400,8 @@ export function EventSubmitForm() {
             </label>
             {form.has_travel_funding && (
               <div>
-                <label style={labelStyle}>Funding details (optional)</label>
-                <input style={inputStyle} value={form.funding_description} onChange={(e) => set("funding_description", e.target.value)}
+                <label htmlFor="ev-field-21" style={labelStyle}>Funding details (optional)</label>
+                <input id="ev-field-21" style={inputStyle} value={form.funding_description} onChange={(e) => set("funding_description", e.target.value)}
                   placeholder="e.g. Full travel + accommodation for early-career researchers from LMICs" />
               </div>
             )}
@@ -412,8 +416,8 @@ export function EventSubmitForm() {
             </label>
             {form.is_competitive_admission && (
               <div>
-                <label style={labelStyle}>Application URL</label>
-                <input type="url" style={inputStyle} value={form.application_url} onChange={(e) => set("application_url", e.target.value)}
+                <label htmlFor="ev-field-22" style={labelStyle}>Application URL</label>
+                <input id="ev-field-22" type="url" style={inputStyle} value={form.application_url} onChange={(e) => set("application_url", e.target.value)}
                   placeholder="https://forms.example.com/apply" />
               </div>
             )}

@@ -5,6 +5,7 @@ import { generatePageMetadata } from "@/lib/seo/metadata";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
 import { EventCard } from "@/components/events/EventCard";
 import type { AcademicEvent, EventType } from "@/types/event";
+import { safeSearchTerm } from "@/lib/events/validate";
 
 export const revalidate = 60;
 
@@ -24,6 +25,7 @@ const EVENT_TYPES: { value: EventType | ""; label: string }[] = [
   { value: "lecture",     label: "Lecture"    },
   { value: "panel",       label: "Panel"      },
   { value: "hackathon",   label: "Hackathon"  },
+  { value: "meeting",     label: "Meeting"    },
 ];
 
 async function getEvents(params: {
@@ -33,7 +35,7 @@ async function getEvents(params: {
     const admin = createSupabaseAdminClient();
     let q = admin
       .from("events")
-      .select("id,title,slug,short_description,event_type,format,location,start_date,end_date,registration_deadline,featured_image,is_free,fee_amount,fee_currency,organizer_name,organizer_type,target_audience,disciplines,tags,status,is_featured,views_count,call_for_papers_deadline,capacity,has_travel_funding,is_competitive_admission")
+      .select("id,title,slug,short_description,event_type,format,location,start_date,end_date,registration_deadline,featured_image,timezone,created_at,is_free,fee_amount,fee_currency,organizer_name,organizer_type,target_audience,disciplines,tags,status,is_featured,views_count,call_for_papers_deadline,capacity,has_travel_funding,is_competitive_admission")
       .in("status", ["published", "featured"])
       .order("is_featured", { ascending: false })
       .order("start_date", { ascending: true })
@@ -42,8 +44,13 @@ async function getEvents(params: {
     if (params.type)     q = q.eq("event_type", params.type);
     if (params.format)   q = q.eq("format", params.format);
     if (params.audience) q = q.eq("target_audience", params.audience);
-    if (params.upcoming === "true") q = q.gte("start_date", new Date().toISOString());
-    if (params.q)        q = q.or(`title.ilike.%${params.q}%,short_description.ilike.%${params.q}%,organizer_name.ilike.%${params.q}%`);
+    // Default to events that haven't finished; "?upcoming=all" includes the archive.
+    if (params.upcoming !== "all") {
+      const now = new Date().toISOString();
+      q = q.or(`end_date.gte."${now}",and(end_date.is.null,start_date.gte."${now}")`);
+    }
+    const term = safeSearchTerm(params.q);
+    if (term) q = q.or(`title.ilike.%${term}%,short_description.ilike.%${term}%,organizer_name.ilike.%${term}%`);
 
     const { data } = await q;
     return (data ?? []) as AcademicEvent[];
@@ -63,7 +70,7 @@ async function EventsResults({
   const featured    = events.filter((e) => e.is_featured);
   const regular     = events.filter((e) => !e.is_featured);
   const searchQuery = params.q ?? "";
-  const hasFilters  = !!(params.type || params.format || params.upcoming === "true" || params.q);
+  const hasFilters  = !!(params.type || params.format || params.upcoming === "all" || params.q);
 
   return (
     <>
@@ -126,7 +133,7 @@ async function EventsResults({
                   Academic events are being curated
                 </h2>
                 <p className="text-sm max-w-lg mx-auto mb-6 leading-relaxed" style={{ color: "#4B5563" }}>
-                  We're building a curated calendar of conferences, workshops, and seminars for
+                  We&apos;re building a curated calendar of conferences, workshops, and seminars for
                   research professionals. Be the first to list yours — free, reviewed within 2 business days.
                 </p>
                 <div className="flex flex-col sm:flex-row justify-center gap-3">
@@ -195,14 +202,14 @@ export default async function EventsPage({
 
   const activeType   = params.type     ?? "";
   const activeFormat = params.format   ?? "";
-  const upcomingOnly = params.upcoming === "true";
+  const upcomingOnly = params.upcoming !== "all";
   const searchQuery  = params.q        ?? "";
 
   function filterHref(overrides: Record<string, string>) {
     const p = new URLSearchParams({
       ...(activeType   ? { type:   activeType   } : {}),
       ...(activeFormat ? { format: activeFormat } : {}),
-      ...(upcomingOnly ? { upcoming: "true" }     : {}),
+      ...(upcomingOnly ? {} : { upcoming: "all" }),
       ...(searchQuery  ? { q: searchQuery }        : {}),
       ...overrides,
     });
@@ -210,7 +217,7 @@ export default async function EventsPage({
     return `/events${str ? `?${str}` : ""}`;
   }
 
-  const hasFilters = !!(activeType || activeFormat || upcomingOnly || searchQuery);
+  const hasFilters = !!(activeType || activeFormat || !upcomingOnly || searchQuery);
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#FFFFFF" }}>
@@ -235,7 +242,7 @@ export default async function EventsPage({
           <div className="flex flex-col sm:flex-row gap-3">
             {!upcomingOnly ? (
               <Link
-                href={filterHref({ upcoming: "true" })}
+                href={filterHref({ upcoming: "" })}
                 className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white"
                 style={{ backgroundColor: "#2563EB" }}
               >
@@ -244,12 +251,12 @@ export default async function EventsPage({
               </Link>
             ) : (
               <Link
-                href={filterHref({ upcoming: "" })}
+                href={filterHref({ upcoming: "all" })}
                 className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white"
                 style={{ backgroundColor: "#2563EB" }}
               >
                 <Calendar className="h-4 w-4" />
-                Show All Events
+                Include Past Events
               </Link>
             )}
             <Link
@@ -285,7 +292,7 @@ export default async function EventsPage({
         <form method="GET" className="mb-6 relative max-w-xl">
           {activeType    && <input type="hidden" name="type"     value={activeType}   />}
           {activeFormat  && <input type="hidden" name="format"   value={activeFormat} />}
-          {upcomingOnly  && <input type="hidden" name="upcoming" value="true"         />}
+          {!upcomingOnly && <input type="hidden" name="upcoming" value="all"          />}
           <label htmlFor="events-search" className="sr-only">Search events</label>
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 pointer-events-none" aria-hidden="true" style={{ color: "#4B5563" }} />
           <input

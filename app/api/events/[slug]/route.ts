@@ -47,5 +47,8 @@ export async function GET(
     registration_count = count ?? 0;
   }
 
-  return NextResponse.json({ data: { ...data, is_saved, user_registration, registration_count } });
+  // Internal moderation fields must never leave the server.
+  const { submitted_by: _s, reviewed_by: _r, reviewed_at: _a, review_note: _n, ...publicEvent } = data;
+
+  return NextResponse.json({ data: { ...publicEvent, is_saved, user_registration, registration_count } });
 }

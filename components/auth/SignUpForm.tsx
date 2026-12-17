@@ -1,5 +1,6 @@
 "use client";
 
+import { safeNextPath } from "@/lib/utils/safeNext";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -65,8 +66,7 @@ export function SignUpForm() {
   const [authError, setAuthError] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const raw      = searchParams.get("next") ?? "";
-  const nextPath = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/dashboard";
+  const nextPath = safeNextPath(searchParams.get("next"));
 
   // Set by the ORCID callback route via server-side cookie — URL param is
   // only a visual hint; the actual ORCID iD is read from the HttpOnly cookie server-side.
