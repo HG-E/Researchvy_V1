@@ -2,6 +2,7 @@ import { generatePageMetadata } from "@/lib/seo/metadata";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
 import { isMissingSchema } from "@/lib/referral/server";
 import { ReferralActions } from "./ReferralActions";
+import { NO_PAYOUT_REASON } from "@/constants/referral";
 
 export const dynamic  = "force-dynamic";
 export const metadata = generatePageMetadata({ title: "Referrals" });
@@ -18,6 +19,8 @@ const STATUS: Record<Row["status"], { label: string; bg: string; color: string }
   paid:    { label: "Paid",    bg: "rgba(16,185,129,0.1)", color: "#10B981" },
   void:    { label: "Void",    bg: "rgba(239,68,68,0.08)", color: "#F87171" },
 };
+// A real referral with nothing to pay (programme is "give only") is not a fraud/void case.
+const NO_PAYOUT = { label: "No payout", bg: "rgba(148,163,184,0.12)", color: "#94A3B8" };
 
 const money = (cur: "ngn" | "usd" | null, n: number) =>
   cur === "usd" ? `$${n}` : `₦${Number(n).toLocaleString("en-NG")}`;
@@ -86,7 +89,8 @@ export default async function AdminReferralsPage() {
               </thead>
               <tbody>
                 {rows.map((r) => {
-                  const st = STATUS[r.status];
+                  const noPayout = r.status === "void" && r.void_reason === NO_PAYOUT_REASON;
+                  const st = noPayout ? NO_PAYOUT : STATUS[r.status];
                   const u  = who.get(r.referrer_id);
                   const reward = r.currency === "usd" ? Number(r.commission_usd) : Number(r.commission_ngn);
                   return (
@@ -111,7 +115,7 @@ export default async function AdminReferralsPage() {
                         <span className="rounded-full px-2.5 py-1 text-[10px] font-bold" style={{ backgroundColor: st.bg, color: st.color }}>
                           {st.label}
                         </span>
-                        {r.status === "void" && r.void_reason && (
+                        {r.status === "void" && r.void_reason && !noPayout && (
                           <p className="text-[10px] mt-1" style={{ color: "#6B7280" }}>{r.void_reason}</p>
                         )}
                       </td>
