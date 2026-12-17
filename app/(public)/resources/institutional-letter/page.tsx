@@ -189,9 +189,9 @@ export default async function InstitutionalLetterPage() {
                 We confirm that this programme has been delivered in partnership with the American Society
                 for Microbiology (ASM), Nigeria Chapter, and the Department of Environmental Science (EHS),
                 Federal University of Technology, Owerri (FUTO). Researchers across disciplines, including
-                early-career and established academics, reported measurable improvements in their scholarly
-                visibility, citation profiles, and research communication capacity within weeks of completing
-                the programme.
+                early-career and established academics, took part to strengthen their scholarly visibility,
+                citation profiles, and research communication capacity, with the benefits building over the
+                months that follow the programme.
               </p>
 
               <p>
