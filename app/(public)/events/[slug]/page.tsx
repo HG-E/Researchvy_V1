@@ -5,14 +5,16 @@ import { generatePageMetadata } from "@/lib/seo/metadata";
 import { eventSchema, breadcrumbSchema } from "@/lib/seo/schemas";
 import { safeJsonLd } from "@/lib/seo/safeJsonLd";
 import { siteConfig } from "@/config/site";
-import { createSupabaseAdminClient, getServerUser } from "@/lib/auth/supabase";
+import { createSupabaseAdminClient } from "@/lib/auth/supabase";
 import { EventTypeBadge, EventFormatBadge } from "@/components/events/EventTypeBadge";
-import { SaveEventButton } from "@/components/events/SaveEventButton";
-import { RSVPButton } from "@/components/events/RSVPButton";
+import { EventSaveSlot, EventRsvpSlot, EventViewTracker } from "@/components/events/EventPersonal";
 import type { AcademicEvent } from "@/types/event";
 import { eventZone, formatEventDate, formatEventDateTime } from "@/lib/events/time";
 
 export const revalidate = 60;
+
+// Render on first request, then serve from the CDN cache (ISR). Keeps this page static-cacheable.
+export async function generateStaticParams() { return []; }
 
 async function getEvent(slug: string): Promise<AcademicEvent | null> {
   try {
@@ -45,23 +47,13 @@ export default async function EventDetailPage({
   const event    = await getEvent(slug);
   if (!event) notFound();
 
-  const user  = await getServerUser();
+  // This page is statically cached (ISR). Anything personal — saved?, my registration
+  // status — is resolved in the browser by <EventSaveSlot>/<EventRsvpSlot>, and views are
+  // counted by <EventViewTracker>, so nothing here may read the session.
   const admin = createSupabaseAdminClient();
   const zone  = eventZone(event);
-  admin.from("events").update({ views_count: (event.views_count ?? 0) + 1 }).eq("id", event.id).then(() => {});
 
-  let isSaved        = false;
-  let userRegStatus: "registered" | "waitlisted" | "cancelled" | "attended" | null = null;
   let registrationCount = 0;
-
-  if (user) {
-    const [saveRes, regRes] = await Promise.all([
-      admin.from("event_saves").select("saved_at").eq("event_id", event.id).eq("user_id", user.id).single(),
-      admin.from("event_registrations").select("status").eq("event_id", event.id).eq("user_id", user.id).single(),
-    ]);
-    isSaved       = !!saveRes.data;
-    userRegStatus = (regRes.data?.status as typeof userRegStatus) ?? null;
-  }
 
   if (event.registration_type === "internal" && event.capacity) {
     const { count } = await admin
@@ -85,7 +77,7 @@ export default async function EventDetailPage({
 
   const upcoming         = isUpcoming(event.start_date);
   const past             = isPast(event.end_date ?? event.start_date);
-  const isFull           = !!(event.capacity && registrationCount >= event.capacity && userRegStatus !== "registered");
+  const isFullPublic     = !!(event.capacity && registrationCount >= event.capacity);
   const hasRegDeadline   = !!(event.registration_deadline && isUpcoming(event.registration_deadline));
   const hasCFP           = !!(event.call_for_papers_deadline && isUpcoming(event.call_for_papers_deadline));
   const registrationOpen = upcoming && (!event.registration_deadline || hasRegDeadline);
@@ -115,6 +107,7 @@ export default async function EventDetailPage({
 
   return (
     <>
+      <EventViewTracker slug={event.slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ldEvent) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ldBreadcrumb) }} />
     <div className="min-h-screen" style={{ backgroundColor: "#FFFFFF" }}>
@@ -184,7 +177,7 @@ export default async function EventDetailPage({
                 </p>
               )}
 
-              <SaveEventButton slug={event.slug} initialSaved={isSaved} isAuthenticated={!!user} />
+              <EventSaveSlot slug={event.slug} />
             </div>
 
             {/* Meta cards */}
@@ -397,13 +390,7 @@ export default async function EventDetailPage({
               {/* RSVP (internal, non-competitive) */}
               {event.registration_type === "internal" && !past && registrationOpen && !isCompetitive && (
                 <div className="mb-4">
-                  <RSVPButton
-                    slug={event.slug}
-                    isAuthenticated={!!user}
-                    currentStatus={userRegStatus}
-                    isFull={isFull}
-                    isPast={past}
-                  />
+                  <EventRsvpSlot slug={event.slug} isFullPublic={isFullPublic} isPast={past} />
                   {event.capacity && (
                     <p className="text-center text-[11px] mt-2" style={{ color: "#4B5563" }}>
                       {Math.max(0, event.capacity - registrationCount)} of {event.capacity} spots remaining
@@ -467,12 +454,7 @@ export default async function EventDetailPage({
               )}
 
               <div className="pt-4 border-t space-y-2" style={{ borderColor: "#E2E8F0" }}>
-                <SaveEventButton slug={event.slug} initialSaved={isSaved} isAuthenticated={!!user} />
-                {!user && (
-                  <p className="text-[11px] text-center" style={{ color: "#4B5563" }}>
-                    <Link href="/signup" style={{ color: "#2563EB" }}>Create an account</Link> to save events and track registrations.
-                  </p>
-                )}
+                <EventSaveSlot slug={event.slug} withSignUpHint />
               </div>
             </div>
 
