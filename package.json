@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
-    "test:unit": "node --test lib/referral/core.test.ts"
+    "test:unit": "node --test lib/referral/core.test.ts lib/auth/sessionPaths.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
