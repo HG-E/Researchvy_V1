@@ -4,6 +4,9 @@ import { generateOrderReference, isEarlyBird, resolveAmount } from "@/lib/orders
 import { digitalVisibilityClinic } from "@/constants/clinics";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rate-limit";
 import { isRegistrationOpen } from "@/lib/cohort";
+import { cookies } from "next/headers";
+import { REFERRAL } from "@/constants/referral";
+import { evaluateReferral, REJECTION_MESSAGE } from "@/lib/referral/server";
 
 export async function POST(request: NextRequest) {
   const { allowed } = await checkRateLimit(getRateLimitKey(request, "order-create"), 3, 60 * 60 * 1000);
@@ -15,7 +18,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { clinicSlug, bundleId, moduleId, currency, userEmail, userName, userPhone, userId } = body as {
+    const { clinicSlug, bundleId, moduleId, currency, userEmail, userName, userPhone, userId, referralCode } = body as {
       clinicSlug: string;
       bundleId:   string;
       moduleId:   string | null;
@@ -24,6 +27,7 @@ export async function POST(request: NextRequest) {
       userName:   string;
       userPhone?: string;
       userId:     string | null;
+      referralCode?: string | null;
     };
 
     if (!clinicSlug || !bundleId || !currency || !userEmail || !userName?.trim()) {
@@ -81,6 +85,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // ── Referral discount (server-authoritative) ────────────────────────────
+    // A code the user typed wins over the cookie from a share link. A typed code
+    // that cannot be used is an error they should see; a stale cookie is ignored.
+    const cookieStore  = await cookies();
+    const typedCode    = typeof referralCode === "string" && referralCode.trim() ? referralCode : null;
+    const cookieCode   = cookieStore.get(REFERRAL.cookieName)?.value ?? null;
+    const decision     = await evaluateReferral({
+      rawCode:    typedCode ?? cookieCode,
+      user:       { id: verifiedUserId, email: sessionUser.email ?? userEmail, phone: userPhone ?? null },
+      listAmount: amount,
+    });
+    if (decision.status === "rejected" && typedCode) {
+      return NextResponse.json({ error: REJECTION_MESSAGE[decision.reason] }, { status: 400 });
+    }
+    const referral = decision.status === "applied" ? decision : null;
+
     const reference = generateOrderReference();
 
     const { data, error } = await admin
@@ -94,7 +114,12 @@ export async function POST(request: NextRequest) {
         bundle_id:      bundleId,
         module_id:      moduleId ?? null,
         currency,
-        amount,
+        amount:         referral ? referral.amount : amount,
+        // Only written when a referral applies, so checkout still works if the
+        // referral migration has not been run yet.
+        ...(referral
+          ? { referral_code_id: referral.codeId, referral_discount: referral.discount, list_amount: amount }
+          : {}),
         is_early_bird:  earlyBird,
         payment_method: "bank_transfer",
         status:         "pending_payment",
@@ -104,6 +129,10 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) {
+      // 23505: lost a race against our own duplicate / referral-discount unique index.
+      if (error.code === "23505") {
+        return NextResponse.json({ error: "You already have an active order. Please check your dashboard." }, { status: 409 });
+      }
       console.error("Order creation error:", error);
       return NextResponse.json({ error: "Could not create order" }, { status: 500 });
     }

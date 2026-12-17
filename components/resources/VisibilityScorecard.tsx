@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, ArrowRight, AlertTriangle, TrendingUp, Award, ExternalLink, Mail, Check, Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
+import { ShareButtons } from "@/components/common/ShareButtons";
 
 // ── Scorecard data ────────────────────────────────────────────────────────────
 
@@ -258,61 +259,60 @@ function ScoreBar({ score, max, color }: { score: number; max: number; color: st
 
 // ── Share CTA sub-component ───────────────────────────────────────────────────
 
-function ShareScorecard({ score, tierDisplay }: { score: number; tierDisplay: string }) {
-  const [copied, setCopied] = useState(false);
-  const url = typeof window !== "undefined" ? window.location.href.split("?")[0] : "https://researchvy.com/resources/visibility-scorecard";
+function ShareScorecard({ score, tierDisplay, leadId }: { score: number; tierDisplay: string; leadId: string | null }) {
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const shareText = `I just scored ${score}/100 on the Researcher Visibility Scorecard — ${tierDisplay}. 4 minutes. Eye-opening. Check your own score:`;
-  const waShare   = `https://wa.me/?text=${encodeURIComponent(`${shareText} ${url}`)}`;
-  const liShare   = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
-
-  async function copyLink() {
+  // Opt-in: the public result link is only created when the researcher asks for it.
+  async function createLink() {
+    if (!leadId || busy) return;
+    setBusy(true);
+    setFailed(false);
     try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch { /* clipboard unavailable */ }
+      const res = await fetch(`/api/scorecard/${leadId}/share`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || typeof data.url !== "string") throw new Error("share failed");
+      setShareUrl(data.url);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
   }
 
+  // Fallback (result still saving, or sharing unavailable): share the scorecard itself.
+  const fallbackUrl = "https://researchvy.com/resources/visibility-scorecard";
+  const url = shareUrl ?? fallbackUrl;
+  const text = shareUrl
+    ? `I scored ${score}/100 on the Researcher Visibility Scorecard (${tierDisplay}). How findable is your research?`
+    : `I just took the Researcher Visibility Scorecard. 5 minutes, eye-opening. Check your own score:`;
+
   return (
-    <div
-      className="rounded-2xl border p-5"
-      style={{ backgroundColor: "#FFFFFF", borderColor: "#E2E8F0" }}
-    >
-      <p className="text-xs font-semibold mb-3" style={{ color: "#4B5563" }}>
-        Know a researcher who needs to see this?
+    <div className="rounded-2xl border p-5" style={{ backgroundColor: "#FFFFFF", borderColor: "#E2E8F0" }}>
+      <p className="text-xs font-semibold mb-1" style={{ color: "#111827" }}>
+        {shareUrl ? "Your result card is ready" : "Share your result"}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <a
-          href={waShare}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
-          style={{ backgroundColor: "#25D366" }}
-        >
-          <ExternalLink className="h-3 w-3" /> Share on WhatsApp
-        </a>
-        <a
-          href={liShare}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
-          style={{ backgroundColor: "#0A66C2" }}
-        >
-          <ExternalLink className="h-3 w-3" /> Share on LinkedIn
-        </a>
+      <p className="text-xs mb-3" style={{ color: "#4B5563" }}>
+        {shareUrl
+          ? "Anyone with this link sees your score only: no name, email or answers."
+          : "Challenge a colleague: it shows your score and tier, never your name or email."}
+      </p>
+
+      {!shareUrl && leadId && !failed ? (
         <button
-          onClick={copyLink}
-          className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all border"
-          style={{
-            backgroundColor: copied ? "rgba(16,185,129,0.1)" : "transparent",
-            borderColor: copied ? "rgba(16,185,129,0.3)" : "#1E293B",
-            color: copied ? "#10B981" : "#6B7280",
-          }}
+          type="button"
+          onClick={createLink}
+          disabled={busy}
+          className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold text-white disabled:opacity-60 min-h-[40px]"
+          style={{ backgroundColor: "#2563EB" }}
         >
-          {copied ? <><Check className="h-3 w-3" /> Copied!</> : "Copy link"}
+          {busy ? "Creating…" : "Create my shareable result"}
         </button>
-      </div>
+      ) : (
+        <ShareButtons url={url} text={text} source="scorecard-result" subject="How findable is your research?" />
+      )}
+      {failed && <p className="text-xs mt-2" style={{ color: "#6B7280" }}>Couldn&apos;t create your result card, so sharing the scorecard link instead.</p>}
     </div>
   );
 }
@@ -1084,7 +1084,7 @@ export function VisibilityScorecard() {
           />
 
           {/* Share CTA — drive more traffic back into the funnel */}
-          <ShareScorecard score={totalScore} tierDisplay={interp.label} />
+          <ShareScorecard score={totalScore} tierDisplay={interp.label} leadId={leadId} />
 
         </div>
       )}

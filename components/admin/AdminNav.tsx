@@ -21,6 +21,7 @@ import {
   Bell,
   Sparkles,
   Building2,
+  Gift,
 } from "lucide-react";
 
 const NAV = [
@@ -29,6 +30,7 @@ const NAV = [
   { label: "Scorecard Leads", href: "/admin/scorecard",           icon: Target,          exact: false },
   { label: "Pre-Clinic",      href: "/admin/pre-clinic",          icon: Sparkles,        exact: false },
   { label: "Orders",          href: "/admin/orders",              icon: ShoppingBag,     exact: false },
+  { label: "Referrals",       href: "/admin/referrals",           icon: Gift,            exact: false },
   { label: "Events",        href: "/admin/events",               icon: CalendarDays,    exact: false },
   { label: "Enquiries",     href: "/admin/enquiries",            icon: Inbox,           exact: false },
   { label: "Waitlist",      href: "/admin/waitlist",             icon: Bell,            exact: false },

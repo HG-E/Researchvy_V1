@@ -3,6 +3,7 @@ import { createSupabaseAdminClient, getServerUser } from "@/lib/auth/supabase";
 import { requireRole } from "@/lib/auth/permissions";
 import { sendOrderConfirmedEmail } from "@/lib/email/index";
 import { notifyEnrollmentConfirmed } from "@/lib/notifications/whatsapp";
+import { awardReferralForOrder } from "@/lib/referral/server";
 
 export async function POST(
   _request: NextRequest,
@@ -25,7 +26,12 @@ export async function POST(
     .single();
 
   if (orderErr || !order) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-  if (order.status === "confirmed") return NextResponse.json({ error: "Already confirmed" }, { status: 400 });
+  if (order.status === "confirmed") {
+    // Self-heal: if a previous confirm was interrupted after the status flip but before
+    // the referral reward was written, re-running the (idempotent) award repairs it.
+    await awardReferralForOrder(id);
+    return NextResponse.json({ error: "Already confirmed" }, { status: 400 });
+  }
 
   // Atomic update: only succeeds if status is still not "confirmed" — prevents double-confirm race condition
   const { data: updatedRows, error: updateErr } = await admin
@@ -37,8 +43,13 @@ export async function POST(
 
   if (updateErr) return NextResponse.json({ error: "Failed to confirm order" }, { status: 500 });
   if (!updatedRows || updatedRows.length === 0) {
+    await awardReferralForOrder(id);
     return NextResponse.json({ error: "Already confirmed by another admin" }, { status: 400 });
   }
+
+  // Referral reward is earned now that payment is confirmed. Awaited (not fire-and-forget)
+  // so a serverless freeze can't drop it; it never throws and is idempotent.
+  await awardReferralForOrder(id);
 
   if (order.user_id) {
     const { data: existing } = await admin

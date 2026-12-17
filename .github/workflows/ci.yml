@@ -39,6 +39,9 @@ jobs:
       - name: Type check
         run: npm run type-check
 
+      - name: Unit tests
+        run: npm run test:unit
+
       # Not blocking yet: the repo has existing lint errors. Remove
       # `continue-on-error` once they're cleaned up.
       - name: Lint
