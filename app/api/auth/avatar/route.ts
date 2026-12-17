@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient, createSupabaseAdminClient } from "@/lib/auth/supabase";
+import sharp from "sharp";
 import { checkRateLimit, getRateLimitKey } from "@/lib/rate-limit";
 
 const MAX_BYTES   = 2 * 1024 * 1024;
@@ -16,6 +17,8 @@ function detectImageType(buf: ArrayBuffer): "image/jpeg" | "image/png" | "image/
       b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
   return null;
 }
+
+export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
   try {
@@ -45,12 +48,28 @@ export async function POST(req: NextRequest) {
     // Ensure the bucket exists (public, no auth required to read)
     await admin.storage.createBucket(BUCKET_NAME, { public: true }).catch(() => {});
 
-    const ext  = mimeType === "image/png" ? "png" : mimeType === "image/webp" ? "webp" : "jpg";
-    const path = `${user.id}.${ext}`;
+    // Free-tier guard: never store the raw upload. Re-encode to a 256x256 WebP
+    // (~10-20 KB vs up to 2 MB) so storage AND egress stay tiny. This also strips
+    // EXIF/GPS metadata and neutralises polyglot files.
+    let optimised: Buffer;
+    try {
+      optimised = await sharp(Buffer.from(bytes), { limitInputPixels: 40_000_000 })
+        .rotate()
+        .resize(256, 256, { fit: "cover", position: "attention" })
+        .webp({ quality: 80 })
+        .toBuffer();
+    } catch {
+      return NextResponse.json({ error: "That image could not be processed. Try another file." }, { status: 400 });
+    }
+
+    const path = `${user.id}.webp`;
+
+    // Remove legacy full-size uploads (.jpg/.png) left by the old implementation.
+    await admin.storage.from(BUCKET_NAME).remove([`${user.id}.jpg`, `${user.id}.png`]).catch(() => {});
 
     const { error: uploadError } = await admin.storage
       .from(BUCKET_NAME)
-      .upload(path, bytes, { contentType: mimeType, upsert: true });
+      .upload(path, optimised, { contentType: "image/webp", upsert: true, cacheControl: "31536000" });
 
     if (uploadError) {
       console.error("[avatar/upload]", uploadError.message);
