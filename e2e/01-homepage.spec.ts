@@ -42,7 +42,7 @@ test.describe("Homepage", () => {
   test("hero stat pills show 4 verifiable numbers", async ({ page }) => {
     // Wait for Framer Motion animations to complete
     await page.waitForTimeout(1500);
-    for (const stat of ["38+", "≤20", "5", "100%"]) {
+    for (const stat of ["38+", "≤20", "5", "100+"]) {
       await expect(page.getByText(stat, { exact: true }).first()).toBeVisible();
     }
   });
