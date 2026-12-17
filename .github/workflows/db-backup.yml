@@ -1,0 +1,87 @@
+name: Database backup
+
+# Supabase's free plan has NO backups, and free projects pause after ~7 days of
+# inactivity. This takes a weekly logical dump and doubles as a keep-alive.
+#
+# SECURITY: this repo is PUBLIC, and Actions artifacts of a public repo can be
+# downloaded by anyone. The dump contains user data, so it is encrypted with
+# AES-256 BEFORE upload. Never upload the plain .dump file.
+#
+# One-time setup (Repo -> Settings -> Secrets and variables -> Actions):
+#   SUPABASE_DB_URL    Supabase -> Connect -> "Session pooler" connection string
+#                      (the direct connection is IPv6-only; GitHub runners are IPv4).
+#                      Looks like postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+#   BACKUP_PASSPHRASE  a long random passphrase. STORE IT IN A PASSWORD MANAGER:
+#                      without it the backups cannot be decrypted.
+#
+# Restore:  gpg --decrypt researchvy-YYYY-MM-DD.dump.gpg > r.dump
+#           pg_restore --no-owner --dbname "<new db url>" r.dump
+on:
+  schedule:
+    - cron: "17 3 * * 0" # Sundays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::notice::Backup skipped: set SUPABASE_DB_URL and BACKUP_PASSPHRASE repository secrets (see header of this workflow)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install PostgreSQL 17 client
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Dump (public + auth schemas)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          # Keep-alive: a real query before the dump (a paused project fails here, loudly).
+          /usr/lib/postgresql/17/bin/psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tAc "select count(*) from public.users" >/dev/null
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --format=custom --no-owner --no-privileges \
+            --schema=public --schema=auth \
+            --file=backup.dump
+          ls -l backup.dump
+
+      - name: Encrypt (AES-256) and delete the plain dump
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          OUT="researchvy-$(date -u +%F).dump.gpg"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+              --symmetric --cipher-algo AES256 --output "$OUT" backup.dump
+          shred -u backup.dump
+          ls -l "$OUT"
+
+      - name: Upload encrypted backup
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-encrypted
+          path: researchvy-*.dump.gpg
+          retention-days: 30
+          if-no-files-found: error
