@@ -39,10 +39,10 @@ export function WaitlistForm({ clinicSlug }: { clinicSlug: string }) {
           style={{ backgroundColor: "rgba(16,185,129,0.06)", borderColor: "rgba(16,185,129,0.2)" }}
         >
           <p className="text-sm font-bold mb-1" style={{ color: "#10B981" }}>
-            You're on the waitlist
+            You&apos;re on the waitlist
           </p>
           <p className="text-xs" style={{ color: "#4B5563" }}>
-            We'll email you when the next cohort opens.
+            We&apos;ll email you when the next cohort opens.
           </p>
         </div>
       </div>

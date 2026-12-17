@@ -70,7 +70,7 @@ export default async function DashboardPage() {
     } catch { return 0; }
   }
 
-  const [profile, clinicCount, eventSaveCount, courseEntries, scorecardDone] = await Promise.all([
+  const [profile, clinicCount, _eventSaveCount, courseEntries, scorecardDone] = await Promise.all([
     fetchProfile(),
     fetchClinicCount(),
     fetchEventSaveCount(),

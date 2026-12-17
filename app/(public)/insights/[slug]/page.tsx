@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Clock, Calendar } from "lucide-react";
+import { ArrowLeft, Clock, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { getInsightBySlug, getInsightSlugs, getInsights, getArticleMetaSingle } from "@/lib/cms/mdx";

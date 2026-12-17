@@ -19,7 +19,6 @@ export function SessionAccordion({ sessions }: { sessions: readonly Session[] })
       {sessions.map((session) => {
         const isOpen   = open === session.number;
         const accent   = "#2563EB";
-        const accentBg = "rgba(37,99,235,0.12)";
 
         return (
           <div

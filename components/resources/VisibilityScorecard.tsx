@@ -532,7 +532,6 @@ export function VisibilityScorecard() {
       newExpanded.identity = true;
     }
     setExpanded(newExpanded);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Persist answers to localStorage on every change

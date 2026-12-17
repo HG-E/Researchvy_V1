@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clock, Lock, PlayCircle, Users } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { getCourses, getCourseEnrollmentCounts } from "@/lib/academy/courses";
 import { CourseCard } from "@/components/academy/CourseCard";
 import { buildWhatsAppUrl } from "@/config/site";
 import { MessageCircle } from "lucide-react";
 import { LEVEL_COLORS, LEVEL_LABELS } from "@/constants/academy";
-import type { Course, Enrollment } from "@/types/academy";
 
 export const revalidate = 3600;
 
