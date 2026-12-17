@@ -24,12 +24,14 @@ export const SESSION_PATH_PREFIXES = [
   "/signup",
   "/api",
   "/auth",
-  // Public pages that read the signed-in user server-side
+  // Public pages that read the signed-in user server-side. Keep this list as
+  // narrow as the test allows: every entry costs a Supabase Auth round-trip per
+  // request. Content pages (events/insights/opportunities detail, course list)
+  // are statically cached and load personal state client-side via /api/**/me.
   "/clinics/checkout",
-  "/academy/courses",
-  "/events/",
-  "/insights/",
-  "/opportunities/",
+  "/academy/courses/", // course detail only; the /academy/courses list is static
+  "/events/submit",
+  "/opportunities/submit",
 ] as const;
 
 export function needsSession(path: string): boolean {
