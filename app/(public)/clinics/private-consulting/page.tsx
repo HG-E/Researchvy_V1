@@ -434,13 +434,13 @@ export default async function PrivateConsultingPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-start">
               <div>
                 <p className="text-xs font-semibold tracking-widest uppercase mb-5" style={{ color: "#4B5563" }}>
-                  What the data shows
+                  What we look for
                 </p>
                 <div className="space-y-4">
                   {[
-                    { stat: "89%",   label: "of researchers audited have at least one unclaimed or misattributed publication" },
-                    { stat: "23",    label: "citations recovered on average by fixing a single split Scopus author profile" },
-                    { stat: "4 pts", label: "average h-index gain after correcting author disambiguation alone" },
+                    { stat: "Scholar", label: "unclaimed or misattributed publications that understate your h-index" },
+                    { stat: "Scopus",  label: "split author profiles that scatter your citations across duplicate records" },
+                    { stat: "ORCID",   label: "incomplete or unlinked records that hide your work from funders and indexers" },
                   ].map(({ stat, label }) => (
                     <div key={stat} className="flex items-start gap-4">
                       <span
