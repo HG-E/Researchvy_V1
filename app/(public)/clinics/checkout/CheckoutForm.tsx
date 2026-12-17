@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle, Zap, Building2, CreditCard, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle, Zap, Building2, CreditCard, Loader2, Gift } from "lucide-react";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { EVENTS } from "@/lib/analytics/events";
 
@@ -34,6 +34,8 @@ interface Props {
   initialModuleId:   string | null;
   isEarlyBird:       boolean;
   earlyBirdDeadline: string;
+  /** Code carried from a share link (httpOnly cookie, read server-side). */
+  initialReferralCode: string | null;
 }
 
 function fmt(amount: number, currency: "ngn" | "usd") {
@@ -49,6 +51,7 @@ export function CheckoutForm({
   initialModuleId,
   isEarlyBird,
   earlyBirdDeadline,
+  initialReferralCode,
 }: Props) {
   const router     = useRouter();
   const { track }  = useAnalytics();
@@ -56,6 +59,17 @@ export function CheckoutForm({
   const [moduleId, setModuleId]   = useState(initialModuleId ?? modules[0]?.id ?? "");
   const [name,    setName]        = useState(userName);
   const [phone,   setPhone]       = useState("");
+
+  // Referral: the server is the authority on eligibility and price. This state
+  // only previews what /api/referral/validate says, and the order is re-checked
+  // server-side when it is created.
+  const [refInput, setRefInput] = useState(initialReferralCode ?? "");
+  const [refCode,  setRefCode]  = useState<string | null>(initialReferralCode);
+  // Result of the last preview, tagged with the request it answers so a stale
+  // answer (price changed since) is never shown. Only set from async callbacks.
+  const [result, setResult] = useState<
+    { key: string; ok: boolean; discount?: number; amount?: number; msg?: string } | null
+  >(null);
   const [loading, setLoading]     = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [err,     setErr]         = useState<string | null>(null);
@@ -74,6 +88,41 @@ export function CheckoutForm({
       : { amount: isEarlyBird ? bundle.ngn.earlyBird : bundle.ngn.regular, regular: bundle.ngn.regular };
   }, [bundle, selModule, currency, isEarlyBird]);
   const savings = regular - amount;
+
+  const reqKey = refCode && !(bundle.isSolo && !moduleId)
+    ? [refCode, bundle.id, bundle.isSolo ? moduleId : "", currency].join("|")
+    : null;
+  const ref: { state: "idle" | "checking" | "ok" | "bad"; discount?: number; amount?: number; msg?: string } =
+    !reqKey ? { state: "idle" }
+    : result?.key !== reqKey ? { state: "checking" }
+    : result.ok ? { state: "ok", discount: result.discount, amount: result.amount }
+    : { state: "bad", msg: result.msg };
+
+  // Re-validate whenever the code or the thing being bought changes (price depends on both).
+  useEffect(() => {
+    if (!reqKey) return;
+    let cancelled = false;
+    fetch("/api/referral/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code: refCode, bundleId: bundle.id, moduleId: bundle.isSolo ? moduleId : null, currency, phone: phone || null,
+      }),
+    })
+      .then(async (r) => ({ data: await r.json().catch(() => ({})) }))
+      .then(({ data }) => {
+        if (cancelled) return;
+        setResult(data.ok
+          ? { key: reqKey, ok: true, discount: data.discount, amount: data.amount }
+          : { key: reqKey, ok: false, msg: data.error ?? "That referral code isn't valid." });
+      })
+      .catch(() => { if (!cancelled) setResult({ key: reqKey, ok: false, msg: "Couldn't check the code. You can continue without it." }); });
+    return () => { cancelled = true; };
+    // phone is deliberately excluded: it only matters for the self-referral screen, which the server re-runs on submit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reqKey]);
+
+  const payable = ref.state === "ok" && ref.amount != null ? ref.amount : amount;
   const ebDate  = new Date(earlyBirdDeadline).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 
   async function submit(e: React.FormEvent) {
@@ -97,6 +146,8 @@ export function CheckoutForm({
           userName:  name.trim(),
           userPhone:    phone.trim()   || null,
           userId,
+          // Only send a code the preview accepted; a stale cookie is handled server-side.
+          referralCode: ref.state === "ok" ? refCode : null,
         }),
       });
       const data = await res.json();
@@ -202,14 +253,19 @@ export function CheckoutForm({
               <div className="rounded-xl p-4" style={{ backgroundColor: "#F1F5F9" }}>
                 <div className="flex items-baseline justify-between gap-4">
                   <span className="text-2xl font-bold" style={{ color: "#111827" }}>
-                    {bundle.isSolo && !selModule && "from "}{fmt(amount, currency)}
+                    {bundle.isSolo && !selModule && "from "}{fmt(payable, currency)}
                   </span>
-                  {savings > 0 && (
+                  {(savings > 0 || payable < amount) && (
                     <span className="text-xs line-through" style={{ color: "#4B5563" }}>
-                      {fmt(regular, currency)}
+                      {fmt(payable < amount ? amount : regular, currency)}
                     </span>
                   )}
                 </div>
+                {ref.state === "ok" && ref.discount ? (
+                  <p className="text-xs mt-1 font-semibold" style={{ color: "#2563EB" }}>
+                    Referral discount −{fmt(ref.discount, currency)} applied
+                  </p>
+                ) : null}
                 {isEarlyBird && savings > 0 && (
                   <p className="text-xs mt-1" style={{ color: "#10B981" }}>
                     Early bird saves {fmt(savings, currency)} · ends {ebDate}
@@ -227,6 +283,41 @@ export function CheckoutForm({
                 ))}
               </ul>
             </div>
+          </div>
+
+          {/* Referral code */}
+          <div className="rounded-2xl border p-5" style={{ backgroundColor: "#FFFFFF", borderColor: "#E2E8F0" }}>
+            <label htmlFor="ref-code" className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: "#4B5563" }}>
+              <Gift className="h-3.5 w-3.5" /> Referral code <span className="normal-case tracking-normal font-normal">(optional · first order only)</span>
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="ref-code"
+                value={refInput}
+                onChange={(e) => setRefInput(e.target.value)}
+                maxLength={20}
+                autoComplete="off"
+                autoCapitalize="characters"
+                placeholder="e.g. K7M2QX9P"
+                className="flex-1 rounded-xl border px-3 py-2.5 text-sm font-mono uppercase"
+                style={{ borderColor: "#D1D5DB", color: "#111827" }}
+              />
+              <button
+                type="button"
+                onClick={() => setRefCode(refInput.trim() ? refInput.trim() : null)}
+                disabled={ref.state === "checking"}
+                className="rounded-xl px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60"
+                style={{ backgroundColor: "#2563EB" }}
+              >
+                {ref.state === "checking" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Apply"}
+              </button>
+            </div>
+            {ref.state === "ok" && (
+              <p className="text-xs mt-2 font-semibold" style={{ color: "#059669" }}>✓ Code applied. You save {fmt(ref.discount ?? 0, currency)}.</p>
+            )}
+            {ref.state === "bad" && (
+              <p className="text-xs mt-2" style={{ color: "#DC2626" }}>{ref.msg}</p>
+            )}
           </div>
 
           {/* Your details */}

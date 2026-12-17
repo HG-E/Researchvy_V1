@@ -5,6 +5,7 @@
 import { digitalVisibilityClinic } from "@/constants/clinics";
 import { PRE_CLINIC_SESSIONS } from "@/constants/preClinic";
 import { siteConfig, buildWhatsAppUrl } from "@/config/site";
+import { REFERRAL } from "@/constants/referral";
 
 const FROM_ACADEMY = "Researchvy Academy <info@researchvy.com>";
 const FROM_TEAM    = "Researchvy Team <info@researchvy.com>";
@@ -670,6 +671,14 @@ export async function sendOrderConfirmedEmail(opts: {
     </a>
   </div>
 
+  <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:16px;padding:20px 32px;margin-bottom:20px;text-align:center;">
+    <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:#1E3A8A;">Know a colleague who should be found?</p>
+    <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#374151;">
+      Share your personal link. They get ${REFERRAL.refereeDiscountPct}% off their first order, and you earn ${REFERRAL.referrerCommissionPct}% when they enrol.
+    </p>
+    <a href="${SITE_URL}/dashboard/referrals" style="font-size:13px;font-weight:700;color:#2563EB;text-decoration:none;">Get my referral link →</a>
+  </div>
+
   <div style="border-top:1px solid #E5E7EB;padding-top:20px;text-align:center;">
     <p style="margin:0;font-size:12px;color:#9CA3AF;line-height:1.7;">
       Questions? Reply to this email or message us on WhatsApp.<br>
@@ -729,6 +738,45 @@ export async function sendOrderCancelledEmail(opts: {
     </p>
   </div>
 
+</div>
+</body>
+</html>`,
+  });
+}
+
+// ── Referral reward earned ────────────────────────────────────────────────────
+
+export async function sendReferralRewardEmail(opts: {
+  to:       string;
+  name:     string;
+  currency: "ngn" | "usd";
+  amount:   number;
+}) {
+  const firstName = escapeHtml(opts.name.split(" ")[0] || "there");
+  const amountStr = opts.currency === "ngn" ? `₦${opts.amount.toLocaleString("en-NG")}` : `$${opts.amount}`;
+
+  const r = await resend();
+  await r.emails.send({
+    from:    FROM_TEAM,
+    to:      [opts.to],
+    replyTo: REPLY_TO,
+    subject: `You earned ${amountStr} — a colleague you referred just enrolled`,
+    html: `<!DOCTYPE html><html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#080E1A;font-family:system-ui,-apple-system,sans-serif">
+<div style="max-width:560px;margin:0 auto;padding:40px 20px">
+  <p style="color:#4B5563;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin:0 0 32px;text-align:center">Researchvy</p>
+  <div style="background:#0F172A;border:1px solid #1E293B;border-radius:20px;padding:32px 28px;margin-bottom:24px">
+    <h1 style="color:#F9FAFB;font-size:20px;font-weight:700;margin:0 0 12px;line-height:1.3">
+      ${firstName}, you just earned ${amountStr}.
+    </h1>
+    <p style="color:#9CA3AF;font-size:14px;line-height:1.7;margin:0 0 16px">
+      A researcher you referred has enrolled. Your reward is recorded and will be paid out by our team.
+      You can track it any time on your referrals page.
+    </p>
+    <a href="${SITE_URL}/dashboard/referrals" style="display:inline-block;background:#2563EB;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 24px;border-radius:12px;">View my referrals →</a>
+  </div>
+  <p style="text-align:center;font-size:12px;color:#374151;margin:0">Thank you for helping great research get found.</p>
 </div>
 </body>
 </html>`,

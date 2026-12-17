@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Menu, X, LayoutDashboard, Inbox, Handshake,
   FileText, BookOpen, Users, BarChart2, LogOut, Shield, GraduationCap, Layers,
-  CalendarDays, Globe, Award, ClipboardCheck, Target, ShoppingBag, Bell, Building2,
+  CalendarDays, Globe, Award, ClipboardCheck, Target, ShoppingBag, Bell, Building2, Gift,
 } from "lucide-react";
 import { Logo } from "@/components/common/Logo";
 
@@ -15,6 +15,7 @@ const NAV = [
   { label: "Review Queue",     href: "/admin/review",       Icon: ClipboardCheck,   exact: false },
   { label: "Scorecard Leads",  href: "/admin/scorecard",    Icon: Target,           exact: false },
   { label: "Orders",           href: "/admin/orders",       Icon: ShoppingBag,      exact: false },
+  { label: "Referrals",        href: "/admin/referrals",    Icon: Gift,             exact: false },
   { label: "Events",           href: "/admin/events",       Icon: CalendarDays,     exact: false },
   { label: "Opportunities", href: "/admin/opportunities", Icon: Globe,           exact: false },
   { label: "Enquiries",     href: "/admin/enquiries",     Icon: Inbox,           exact: false },

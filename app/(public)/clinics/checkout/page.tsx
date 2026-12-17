@@ -5,6 +5,9 @@ import { digitalVisibilityClinic } from "@/constants/clinics";
 import { PAYMENT_CONFIG } from "@/constants/payment";
 import { CheckoutForm } from "./CheckoutForm";
 import { isRegistrationOpen } from "@/lib/cohort";
+import { cookies } from "next/headers";
+import { REFERRAL } from "@/constants/referral";
+import { normalizeCode } from "@/lib/referral/core";
 
 export const metadata = generatePageMetadata({ title: "Checkout", noIndex: true });
 
@@ -27,6 +30,10 @@ export default async function CheckoutPage({
     // The signup page links to signin for returning users.
     redirect(`/signup?next=${next}&from=clinic`);
   }
+
+  // Code from a share link (cookie set by /r/[code]); shape-checked only here,
+  // the server validates it for real when the preview and the order run.
+  const refCookie = normalizeCode((await cookies()).get(REFERRAL.cookieName)?.value);
 
   const bundles = [...digitalVisibilityClinic.pricing.bundles];
   const bundle  = bundles.find((b) => b.id === bundleId) ?? bundles.find((b) => b.id === "core")!;
@@ -65,6 +72,7 @@ export default async function CheckoutPage({
       initialModuleId={moduleId ?? null}
       isEarlyBird={earlyBird}
       earlyBirdDeadline={PAYMENT_CONFIG.earlyBirdDeadline}
+      initialReferralCode={refCookie}
     />
   );
 }

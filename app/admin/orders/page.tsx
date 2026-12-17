@@ -53,6 +53,16 @@ export default async function AdminOrdersPage() {
 
   const rows = (orders ?? []) as OrderRow[];
 
+  // Referral discounts live in columns added by migration 034. Query them separately and
+  // ignore any error, so this page keeps working before the migration has been run.
+  const discountByOrder = new Map<string, number>();
+  if (rows.length) {
+    const { data: disc, error: discErr } = await admin
+      .from("orders").select("id,referral_discount")
+      .in("id", rows.map((r) => r.id)).gt("referral_discount", 0);
+    if (!discErr) for (const d of disc ?? []) discountByOrder.set(d.id as string, d.referral_discount as number);
+  }
+
   const counts = {
     pending:   rows.filter((r) => r.status === "pending_payment").length,
     submitted: rows.filter((r) => r.status === "payment_submitted").length,
@@ -149,6 +159,11 @@ export default async function AdminOrdersPage() {
                       <td className="px-5 py-4 whitespace-nowrap">
                         <p className="text-xs font-semibold" style={{ color: "#F9FAFB" }}>{amt}</p>
                         <p className="text-[11px] uppercase" style={{ color: "#4B5563" }}>{order.currency}</p>
+                        {discountByOrder.has(order.id) && (
+                          <p className="text-[10px] font-bold mt-0.5" style={{ color: "#60A5FA" }}>
+                            Referral −{order.currency === "ngn" ? "₦" + discountByOrder.get(order.id)!.toLocaleString("en-NG") : "$" + discountByOrder.get(order.id)} (amount is correct)
+                          </p>
+                        )}
                       </td>
                       <td className="px-5 py-4">
                         <p className="font-mono text-xs" style={{ color: "#60A5FA" }}>{order.reference}</p>
