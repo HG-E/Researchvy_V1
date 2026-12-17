@@ -1,4 +1,5 @@
 import { safeNextPath } from "@/lib/utils/safeNext";
+import { needsSession } from "@/lib/auth/sessionPaths";
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -9,15 +10,10 @@ type CookieToSet = { name: string; value: string; options?: Record<string, unkno
  * Used by the root proxy.ts file.
  */
 export async function updateSession(request: NextRequest) {
-  // Public pages are statically cached and never read the session, so skip the
-  // (network) Supabase Auth round-trip for them. Only guarded pages, auth pages
-  // and API routes need the session verified/refreshed here.
-  const path = request.nextUrl.pathname;
-  const needsSession =
-    path.startsWith("/dashboard") || path.startsWith("/admin") ||
-    path.startsWith("/signin")    || path.startsWith("/signup") ||
-    path.startsWith("/api")       || path.startsWith("/auth");
-  if (!needsSession) return NextResponse.next({ request });
+  // Purely public, statically cached pages never read the session, so skip the
+  // (network) Supabase Auth round-trip for them. Any path whose page DOES read the
+  // session must be refreshed here (see lib/auth/sessionPaths.ts, guarded by a test).
+  if (!needsSession(request.nextUrl.pathname)) return NextResponse.next({ request });
 
   let supabaseResponse = NextResponse.next({ request });
 
