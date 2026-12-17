@@ -249,7 +249,7 @@ export function Hero() {
                 { value: "38+",  label: "Countries represented",  accent: "#2563EB", bg: "rgba(37,99,235,0.06)"  },
                 { value: "≤20",  label: "Researchers per cohort", accent: "#7C3AED", bg: "rgba(124,58,237,0.06)" },
                 { value: "5",    label: "Live expert sessions",   accent: "#10B981", bg: "rgba(16,185,129,0.06)" },
-                { value: "100%", label: "Certified on completion", accent: "#F59E0B", bg: "rgba(245,158,11,0.06)"  },
+                { value: "100+", label: "Researchers served",      accent: "#F59E0B", bg: "rgba(245,158,11,0.06)"  },
               ].map(({ value, label, accent, bg }) => (
                 <div
                   key={label}
@@ -312,7 +312,7 @@ export function Hero() {
                   Your research matters.
                 </p>
                 <p className="text-sm font-semibold leading-snug" style={{ color: "#F9FAFB" }}>
-                  "Visibility is not luck. It's a strategy."
+                  &ldquo;Visibility is not luck. It&rsquo;s a strategy.&rdquo;
                 </p>
               </div>
             </div>
