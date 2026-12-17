@@ -10,6 +10,7 @@
  *     degrades to "referrals unavailable" and checkout keeps working untouched.
  */
 import { randomInt } from "node:crypto";
+import { NO_PAYOUT_REASON } from "@/constants/referral";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
 import {
   applyDiscount, commissionFor, generateCode, isSelfReferral,
@@ -192,6 +193,9 @@ export async function awardReferralForOrder(orderId: string): Promise<void> {
       isSelfReferral(referrerParty, { userId: order.user_id, email: referee?.user?.email ?? "", phone: order.user_phone });
 
     const commission = selfDealing ? 0 : commissionFor(order.amount);
+    // A genuine referral with nothing to pay (programme is "give only") is still recorded
+    // so the referrer can see it, but it is not owed money and is not fraud.
+    const noPayout = !selfDealing && commission <= 0;
     const row = {
       referrer_id:     code.user_id,
       referee_user_id: order.user_id,
@@ -203,10 +207,10 @@ export async function awardReferralForOrder(orderId: string): Promise<void> {
       commission_ngn:  order.currency === "ngn" ? commission : 0,
       commission_usd:  order.currency === "usd" ? commission : 0,
       // Self-dealing is recorded (so an admin sees it) but void, with no payout.
-      status:          selfDealing || commission <= 0 ? "void" : "pending",
+      status:          selfDealing || noPayout ? "void" : "pending",
       flagged:         selfDealing,
       flag_reason:     selfDealing ? "Referee matches referrer (email/phone) at confirmation" : null,
-      void_reason:     selfDealing ? "self-referral" : null,
+      void_reason:     selfDealing ? "self-referral" : noPayout ? NO_PAYOUT_REASON : null,
     };
 
     const { error: insErr } = await admin.from("referrals").insert(row);
@@ -236,7 +240,7 @@ export interface ReferralSummary {
   code: string;
   link: string;
   referrals: Array<{
-    id: string; email: string; status: "pending" | "paid" | "void";
+    id: string; email: string; status: "pending" | "paid" | "void" | "enrolled";
     currency: "ngn" | "usd" | null; commission: number; createdAt: string;
   }>;
   totals: Record<"ngn" | "usd", { pending: number; paid: number }>;
@@ -254,7 +258,7 @@ export async function getReferralSummary(userId: string): Promise<ReferralSummar
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin
     .from("referrals")
-    .select("id,referee_email,status,currency,commission_ngn,commission_usd,created_at")
+    .select("id,referee_email,status,void_reason,currency,commission_ngn,commission_usd,created_at")
     .eq("referrer_id", userId)
     .order("created_at", { ascending: false })
     .limit(100);
@@ -269,7 +273,10 @@ export async function getReferralSummary(userId: string): Promise<ReferralSummar
     return {
       id: r.id as string,
       email: maskEmail(r.referee_email as string),
-      status: r.status as "pending" | "paid" | "void",
+      // "enrolled" = a real referral with no payout attached (not the same as void/fraud)
+      status: (r.status === "void" && r.void_reason === NO_PAYOUT_REASON
+        ? "enrolled"
+        : r.status) as "pending" | "paid" | "void" | "enrolled",
       currency, commission, createdAt: r.created_at as string,
     };
   });

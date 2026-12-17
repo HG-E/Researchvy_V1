@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, LayoutDashboard, GraduationCap, BookOpen, Award, User, LogOut, Layers, Shield, Globe, CalendarDays, Bell, Building2, Gift } from "lucide-react";
 import { Logo } from "@/components/common/Logo";
+import { REFERRAL_PAYS } from "@/constants/referral";
 import { UserAvatar } from "@/components/common/UserAvatar";
 import type { DashUser } from "@/app/dashboard/layout";
 
@@ -17,7 +18,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/organizations",     label: "Organizations", Icon: Building2 },
   { href: "/dashboard/resources",        label: "Resources",     Icon: BookOpen },
   { href: "/dashboard/certificates",     label: "Certificates",  Icon: Award },
-  { href: "/dashboard/referrals",        label: "Refer & Earn",  Icon: Gift },
+  { href: "/dashboard/referrals",        label: REFERRAL_PAYS ? "Refer & Earn" : "Refer a Colleague", Icon: Gift },
   { href: "/dashboard/notifications",    label: "Notifications", Icon: Bell },
   { href: "/dashboard/profile",          label: "Profile",       Icon: User },
 ];

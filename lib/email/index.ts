@@ -5,7 +5,7 @@
 import { digitalVisibilityClinic } from "@/constants/clinics";
 import { PRE_CLINIC_SESSIONS } from "@/constants/preClinic";
 import { siteConfig, buildWhatsAppUrl } from "@/config/site";
-import { REFERRAL } from "@/constants/referral";
+import { REFERRAL, REFERRAL_PAYS } from "@/constants/referral";
 
 const FROM_ACADEMY = "Researchvy Academy <info@researchvy.com>";
 const FROM_TEAM    = "Researchvy Team <info@researchvy.com>";
@@ -674,9 +674,9 @@ export async function sendOrderConfirmedEmail(opts: {
   <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:16px;padding:20px 32px;margin-bottom:20px;text-align:center;">
     <p style="margin:0 0 6px;font-size:14px;font-weight:700;color:#1E3A8A;">Know a colleague who should be found?</p>
     <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#374151;">
-      Share your personal link. They get ${REFERRAL.refereeDiscountPct}% off their first order, and you earn ${REFERRAL.referrerCommissionPct}% when they enrol.
+      Share your personal link. They get ${REFERRAL.refereeDiscountPct}% off their first order${REFERRAL_PAYS ? `, and you earn ${REFERRAL.referrerCommissionPct}% when they enrol` : ""}.
     </p>
-    <a href="${SITE_URL}/dashboard/referrals" style="font-size:13px;font-weight:700;color:#2563EB;text-decoration:none;">Get my referral link →</a>
+    <a href="${SITE_URL}/dashboard/referrals" style="font-size:13px;font-weight:700;color:#2563EB;text-decoration:none;">${REFERRAL_PAYS ? "Get my referral link" : "Share with a colleague"} →</a>
   </div>
 
   <div style="border-top:1px solid #E5E7EB;padding-top:20px;text-align:center;">

@@ -2,16 +2,17 @@ import { Gift, Users, Wallet, Clock } from "lucide-react";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { getServerUser } from "@/lib/auth/supabase";
 import { getReferralSummary } from "@/lib/referral/server";
-import { REFERRAL } from "@/constants/referral";
+import { REFERRAL, REFERRAL_PAYS } from "@/constants/referral";
 import { ShareButtons } from "@/components/common/ShareButtons";
 
-export const metadata = generatePageMetadata({ title: "Refer & Earn", noIndex: true });
+export const metadata = generatePageMetadata({ title: REFERRAL_PAYS ? "Refer & Earn" : "Refer a Colleague", noIndex: true });
 export const dynamic = "force-dynamic";
 
 const money = (cur: "ngn" | "usd", n: number) => (cur === "usd" ? `$${n}` : `₦${n.toLocaleString("en-NG")}`);
 
 const STATUS = {
-  pending: { label: "Pending payout", color: "#B45309", bg: "#FEF3C7" },
+  pending:  { label: "Pending payout", color: "#B45309", bg: "#FEF3C7" },
+  enrolled: { label: "Enrolled",       color: "#047857", bg: "#D1FAE5" },
   paid:    { label: "Paid",           color: "#047857", bg: "#D1FAE5" },
   void:    { label: "Not eligible",   color: "#B91C1C", bg: "#FEE2E2" },
 } as const;
@@ -24,9 +25,9 @@ export default async function ReferralsPage() {
     <div className="max-w-3xl mx-auto space-y-8">
       <div>
         <p className="text-xs font-semibold tracking-widest uppercase mb-1" style={{ color: "#2563EB" }}>Dashboard</p>
-        <h1 className="text-3xl font-bold" style={{ fontFamily: "var(--font-serif)", color: "#111827" }}>Refer &amp; Earn</h1>
+        <h1 className="text-3xl font-bold" style={{ fontFamily: "var(--font-serif)", color: "#111827" }}>{REFERRAL_PAYS ? "Refer & Earn" : "Refer a Colleague"}</h1>
         <p className="text-sm mt-1" style={{ color: "#6B7280" }}>
-          Help a colleague get found. They save {REFERRAL.refereeDiscountPct}%, you earn {REFERRAL.referrerCommissionPct}%.
+          Help a colleague get found. They save {REFERRAL.refereeDiscountPct}% on their first order{REFERRAL_PAYS ? `, you earn ${REFERRAL.referrerCommissionPct}%` : ""}.
         </p>
       </div>
 
@@ -60,7 +61,9 @@ export default async function ReferralsPage() {
             {[
               { n: "1", t: "Share your link", d: "Send it to a colleague who'd benefit." },
               { n: "2", t: "They enrol", d: `They get ${REFERRAL.refereeDiscountPct}% off their first order, applied automatically.` },
-              { n: "3", t: "You earn", d: `When their payment is confirmed you earn ${REFERRAL.referrerCommissionPct}% of what they paid.` },
+              REFERRAL_PAYS
+                ? { n: "3", t: "You earn", d: `When their payment is confirmed you earn ${REFERRAL.referrerCommissionPct}% of what they paid.` }
+                : { n: "3", t: "You see the impact", d: "Once their payment is confirmed they appear below, so you know your recommendation helped." },
             ].map((s) => (
               <div key={s.n} className="rounded-2xl border p-4" style={{ backgroundColor: "#FFFFFF", borderColor: "#E2E8F0" }}>
                 <span className="inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white mb-2" style={{ backgroundColor: "#2563EB" }}>{s.n}</span>
@@ -77,6 +80,8 @@ export default async function ReferralsPage() {
               <p className="text-2xl font-bold" style={{ color: "#111827" }}>{summary.referrals.filter((r) => r.status !== "void").length}</p>
               <p className="text-xs" style={{ color: "#6B7280" }}>Colleagues enrolled</p>
             </div>
+            {REFERRAL_PAYS && (
+            <>
             <div className="rounded-2xl border p-4" style={{ backgroundColor: "#FFFFFF", borderColor: "#E2E8F0" }}>
               <Clock className="h-4 w-4 mb-2" style={{ color: "#B45309" }} />
               <p className="text-lg font-bold" style={{ color: "#111827" }}>
@@ -93,6 +98,8 @@ export default async function ReferralsPage() {
               </p>
               <p className="text-xs" style={{ color: "#6B7280" }}>Paid to you</p>
             </div>
+            </>
+            )}
           </div>
 
           {/* History */}
@@ -114,7 +121,7 @@ export default async function ReferralsPage() {
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-semibold" style={{ color: "#111827" }}>
-                          {r.status === "void" ? "—" : money(r.currency ?? "ngn", r.commission)}
+                          {r.status === "void" || r.status === "enrolled" || !REFERRAL_PAYS ? "—" : money(r.currency ?? "ngn", r.commission)}
                         </p>
                         <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: st.bg, color: st.color }}>{st.label}</span>
                       </div>
@@ -126,7 +133,7 @@ export default async function ReferralsPage() {
           </div>
 
           <p className="text-xs leading-relaxed" style={{ color: "#6B7280" }}>
-            Rewards are earned when your referral&rsquo;s first payment is confirmed and are paid manually by the Researchvy team.
+            {REFERRAL_PAYS && "Rewards are earned when your referral\u2019s first payment is confirmed and are paid manually by the Researchvy team. "}
             The discount applies to a new customer&rsquo;s first order only. Referring yourself, or accounts that belong to you, isn&rsquo;t eligible.
           </p>
         </>

@@ -73,6 +73,14 @@ test("commissionFor is a floored percentage of what was paid", () => {
   assert.equal(commissionFor(-10), 0);
 });
 
+test("a 0% commission pays nothing at any price (give-only programme)", () => {
+  for (const paid of [1, 79, 135, 239, 85000]) assert.equal(commissionFor(paid, 0), 0);
+});
+
+test("configured commission is a sane percentage", () => {
+  assert.ok(REFERRAL.referrerCommissionPct >= 0 && REFERRAL.referrerCommissionPct <= 100);
+});
+
 test("referrer never earns more than the referee paid, at any price", () => {
   for (const paid of [1, 7, 79, 135, 239, 85000, 130000]) {
     assert.ok(commissionFor(paid) < paid);
