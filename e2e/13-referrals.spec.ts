@@ -86,11 +86,18 @@ test.describe("Referral APIs reject anonymous callers", () => {
 });
 
 test.describe("Shared scorecard result /s/[token]", () => {
-  for (const token of ["short", "%27%20OR%201=1--aaaaaaaaaa", "AAAAAAAAAAAAAAAAAAAAAA", "../../etc/passwd"]) {
+  for (const token of ["short", "%27%20OR%201=1--aaaaaaaaaa", "AAAAAAAAAAAAAAAAAAAAAA"]) {
     test(`unknown or malformed token 404s: ${token}`, async ({ request }) => {
       expect((await request.get(`/s/${token}`)).status()).toBe(404);
     });
   }
+
+  // Path traversal is rejected by the hosting edge (400/403) before it reaches the app,
+  // and by the app (404) when run locally. The only unacceptable outcomes are success or a 5xx.
+  test("path traversal in the token is never served", async ({ request }) => {
+    const res = await request.get("/s/../../etc/passwd");
+    expect([400, 403, 404]).toContain(res.status());
+  });
 
   test("share endpoint rejects a malformed lead id", async ({ request }) => {
     expect((await request.post("/api/scorecard/not-a-uuid/share")).status()).toBe(404);
