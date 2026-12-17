@@ -9,6 +9,20 @@ test.describe("Homepage", () => {
     await expect(page).toHaveTitle(/Researchvy/i);
   });
 
+  test("page titles name the brand exactly once", async ({ page }) => {
+    // Regression: the title helper and the layout template both appended
+    // "| Researchvy", so every title read "X | Researchvy | Researchvy".
+    for (const path of ["/", "/about", "/clinics", "/events", "/insights"]) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      const title = await page.title();
+      expect(title.match(/Researchvy/gi)?.length ?? 0, title).toBeLessThanOrEqual(
+        // "About Researchvy | Researchvy" legitimately contains the word twice
+        path === "/about" ? 2 : 1
+      );
+      expect(title, title).not.toMatch(/\|\s*Researchvy\s*\|\s*Researchvy/i);
+    }
+  });
+
   test("hero headline is visible", async ({ page }) => {
     const h1 = page.locator("h1");
     await expect(h1).toBeVisible();
@@ -76,11 +90,15 @@ test.describe("Homepage", () => {
     title: string,
     price: RegExp,
   ) {
+    // The section mounts and animates in on scroll; on a slow mobile connection a
+    // single scroll-then-assert can run before it exists (blank page). Retry the
+    // scroll + visibility checks together.
     const section = bridge(page);
-    await section.scrollIntoViewIfNeeded();
-    const heading = section.getByRole("heading", { name: title });
-    await expect(heading).toBeVisible();
-    await expect(section.getByText(price).first()).toBeVisible();
+    await expect(async () => {
+      await section.scrollIntoViewIfNeeded({ timeout: 2_000 });
+      await expect(section.getByRole("heading", { name: title })).toBeVisible({ timeout: 2_000 });
+      await expect(section.getByText(price).first()).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
   }
 
   test("Step 01 Visibility Scorecard card visible", async ({ page }) => {
