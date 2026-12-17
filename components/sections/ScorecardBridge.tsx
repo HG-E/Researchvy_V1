@@ -202,7 +202,7 @@ export function ScorecardBridge() {
               Not sure how bad your visibility gap actually is?
             </p>
             <p className="text-sm leading-relaxed" style={{ color: "#4B5563" }}>
-              The free Visibility Scorecard gives you a score out of 100 in 4 minutes, showing
+              The free Visibility Scorecard gives you a score out of 100 in about 5 minutes, showing
               exactly what each gap is costing your citations, h-index, and career.
             </p>
           </div>

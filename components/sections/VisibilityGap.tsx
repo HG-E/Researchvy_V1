@@ -70,9 +70,10 @@ export function VisibilityGap() {
             <span style={{ color: "#2563EB" }}>gets ignored.</span>
           </h2>
           <p className="text-base sm:text-lg max-w-xl mx-auto leading-relaxed" style={{ color: "#4B5563" }}>
-            It&rsquo;s not always about the quality.
+            Grant panels, editors and hiring committees search your name before they read your work.
             <br />
-            It&rsquo;s about the <span className="font-semibold" style={{ color: "#374151" }}>visibility.</span>
+            What they find, or don&rsquo;t find, decides the outcome. It&rsquo;s not the quality. It&rsquo;s the{" "}
+            <span className="font-semibold" style={{ color: "#374151" }}>findability.</span>
           </p>
         </motion.div>
 
@@ -144,7 +145,7 @@ export function VisibilityGap() {
               <span style={{ color: "#FCD34D" }}>It&rsquo;s a strategy.</span>
             </p>
             <p className="text-sm leading-relaxed" style={{ color: "#9CA3AF" }}>
-              We help researchers get discovered, get cited, and make real impact.
+              Find out where you stand in 5 minutes. Free, no card, and you keep the action plan.
             </p>
           </div>
 
@@ -158,7 +159,7 @@ export function VisibilityGap() {
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "#1D4ED8")}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#2563EB")}
           >
-            Start your strategy
+            Get my free score
             <ArrowRight className="h-4 w-4" />
           </Link>
         </motion.div>

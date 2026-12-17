@@ -32,17 +32,17 @@ test.describe("Homepage", () => {
     expect(href).toMatch(/wa\.me|whatsapp|clinics/i);
   });
 
-  test("'Take the FREE Scorecard' CTA links to scorecard", async ({ page }) => {
-    const btn = page.getByRole("link", { name: /take the free scorecard/i });
+  test("'Get My Free Visibility Score' CTA links to scorecard", async ({ page }) => {
+    const btn = page.getByRole("link", { name: /get my free visibility score/i }).first();
     await expect(btn).toBeVisible();
     const href = await btn.getAttribute("href");
     expect(href).toContain("visibility-scorecard");
   });
 
-  test("hero stat pills show 4 numbers", async ({ page }) => {
+  test("hero stat pills show 4 verifiable numbers", async ({ page }) => {
     // Wait for Framer Motion animations to complete
     await page.waitForTimeout(1500);
-    for (const stat of ["87%", "2.4×", "100+", "10K+"]) {
+    for (const stat of ["38+", "≤20", "5", "100%"]) {
       await expect(page.getByText(stat).first()).toBeVisible();
     }
   });

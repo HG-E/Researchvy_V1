@@ -6,7 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 const OBJECTIONS = [
   {
     q: "I'm already too busy to add anything else",
-    a: "The clinic is 5 sessions — 10 hours total. That's less than most researchers spend in a single week of unread email. Most attendees say it's the highest-leverage 10 hours they've spent in years.",
+    a: "The clinic is 5 sessions, about 10 hours in total, and every session is recorded, so a heavy week never leaves you behind. Most of the work is one-time set-up that keeps working long after the cohort ends.",
   },
   {
     q: "Visibility feels less important than just publishing more",
@@ -22,7 +22,7 @@ const OBJECTIONS = [
   },
   {
     q: "What if I don't see results?",
-    a: "Apply the framework. If your visibility metrics haven't moved in 90 days, we work with you again at no charge. We're accountable to measurable outcomes, not just attendance.",
+    a: "We won't promise a specific citation or h-index number. No honest provider can, and our Terms say so. What we do commit to is a structured audit, a written plan, and a full refund if you cancel 7+ days before the cohort starts. Want to test the fit first? Take the free Scorecard, or start with a single module from $79.",
   },
   {
     q: "My institution is already supporting my research profile",

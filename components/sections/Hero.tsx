@@ -140,10 +140,10 @@ export function Hero() {
               className="text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-3 leading-relaxed"
               style={{ color: "#4B5563" }}
             >
-              Researchvy helps researchers increase their visibility, reach the
-              right audience, and create{" "}
+              Funders, editors and collaborators search your name before they read your work.
+              Researchvy fixes what they find, so the right people can{" "}
               <span className="font-semibold" style={{ color: "#111827" }}>
-                real-world impact.
+                find, cite and work with you.
               </span>
             </motion.p>
 
@@ -154,7 +154,7 @@ export function Hero() {
               className="text-sm font-medium mb-9"
               style={{ color: "#9CA3AF" }}
             >
-              More visibility.&nbsp; More collaboration.&nbsp; More impact.
+              Not sure where you stand? Get your Visibility Score free, in 5 minutes.
             </motion.p>
 
             {/* CTAs */}
@@ -213,9 +213,9 @@ export function Hero() {
                   e.currentTarget.style.borderColor = "#D1D5DB";
                   e.currentTarget.style.color = "#374151";
                 }}
-                onClick={() => trackCtaClick("Take the FREE Scorecard", "hero", "/resources/visibility-scorecard")}
+                onClick={() => trackCtaClick("Get My Free Visibility Score", "hero", "/resources/visibility-scorecard")}
               >
-                Take the FREE Scorecard
+                Get My Free Visibility Score
               </Link>
             </motion.div>
 
@@ -246,10 +246,10 @@ export function Hero() {
               className="mt-9 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3"
             >
               {[
-                { value: "87%",  label: "Visibility increase",   accent: "#2563EB", bg: "rgba(37,99,235,0.06)"  },
-                { value: "2.4×", label: "More citations",        accent: "#7C3AED", bg: "rgba(124,58,237,0.06)" },
-                { value: "100+", label: "Countries reached",     accent: "#10B981", bg: "rgba(16,185,129,0.06)" },
-                { value: "10K+", label: "Researchers empowered", accent: "#F59E0B", bg: "rgba(245,158,11,0.06)"  },
+                { value: "38+",  label: "Countries represented",  accent: "#2563EB", bg: "rgba(37,99,235,0.06)"  },
+                { value: "≤20",  label: "Researchers per cohort", accent: "#7C3AED", bg: "rgba(124,58,237,0.06)" },
+                { value: "5",    label: "Live expert sessions",   accent: "#10B981", bg: "rgba(16,185,129,0.06)" },
+                { value: "100%", label: "Certified on completion", accent: "#F59E0B", bg: "rgba(245,158,11,0.06)"  },
               ].map(({ value, label, accent, bg }) => (
                 <div
                   key={label}
@@ -325,8 +325,8 @@ export function Hero() {
               className="absolute -top-4 -right-4 rounded-2xl p-4 shadow-lg border"
               style={{ backgroundColor: "#FFFFFF", borderColor: "#E5E7EB", minWidth: "140px" }}
             >
-              <p className="text-2xl font-bold mb-0.5" style={{ fontFamily: "var(--font-serif)", color: "#2563EB" }}>87%</p>
-              <p className="text-xs leading-snug" style={{ color: "#4B5563" }}>researchers report<br />increased visibility</p>
+              <p className="text-2xl font-bold mb-0.5" style={{ fontFamily: "var(--font-serif)", color: "#2563EB" }}>38+</p>
+              <p className="text-xs leading-snug" style={{ color: "#4B5563" }}>countries in our<br />researcher community</p>
             </motion.div>
 
             {/* Floating bottom-right accent card */}

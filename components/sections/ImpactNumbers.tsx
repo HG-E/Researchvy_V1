@@ -29,7 +29,7 @@ const JOURNEY = [
     icon: Globe2,
     step: "03",
     label: "Research Crosses Borders",
-    desc:  "Colleagues in 100+ countries discover, cite, and build on your findings.",
+    desc:  "Colleagues in other countries and disciplines discover, cite, and build on your findings.",
     color: "#10B981",
     bg:    "rgba(16,185,129,0.08)",
   },
@@ -83,15 +83,14 @@ const BENEFICIARIES = [
 ];
 
 // ── Headline stats ─────────────────────────────────────────────────────────
+// Only verifiable facts here. Outcome percentages (citations, h-index, etc.)
+// were removed until backed by measured cohort data — see
+// _local-docs/researchvy-messaging-house.md §4. Terms §8 also disclaims outcomes.
 const STATS = [
-  { value: "87%",  label: "Visibility increase",        accent: "#2563EB" },
-  { value: "2.4×", label: "More citations",              accent: "#7C3AED" },
-  { value: "70%",  label: "Stronger collaborations",    accent: "#10B981" },
-  { value: "100+", label: "Countries reached",           accent: "#06B6D4" },
-  { value: "3.1×", label: "More full-text downloads",   accent: "#EF4444" },
-  { value: "65%",  label: "Higher career advancement",  accent: "#F59E0B" },
-  { value: "95%",  label: "Profile health improvement", accent: "#6366F1" },
-  { value: "10K+", label: "Researchers empowered",      accent: "#EC4899" },
+  { value: "38+",  label: "Countries represented",      accent: "#2563EB" },
+  { value: "≤20",  label: "Researchers per live cohort", accent: "#7C3AED" },
+  { value: "5",    label: "Live expert sessions",        accent: "#10B981" },
+  { value: "7",    label: "Steps in the Researchvy Framework", accent: "#F59E0B" },
 ];
 
 export function ImpactNumbers() {
@@ -233,7 +232,7 @@ export function ImpactNumbers() {
           className="mb-8"
         >
           <p className="text-center text-xs font-bold tracking-widest uppercase mb-6" style={{ color: "#9CA3AF" }}>
-            The Researchvy Impact — by the numbers
+            How Researchvy works — by the numbers
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {STATS.map(({ value, label, accent }, i) => (
