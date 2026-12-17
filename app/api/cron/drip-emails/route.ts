@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/auth/supabase";
 import { isCronAuthorized } from "@/lib/auth/cronAuth";
 
+// Explicit limit: these jobs loop over many recipients (up to ~30s observed). 60s is within
+// every Vercel plan's cap, including Hobby, so behaviour doesn't change if the plan changes.
+export const maxDuration = 60;
+
 export async function GET(req: NextRequest) {
   if (!isCronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
