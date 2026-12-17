@@ -20,13 +20,36 @@ const MobileDrawer = dynamic(
   { ssr: false }
 );
 
-export function Header({ serverUser }: { serverUser?: HeaderUser | null }) {
+const HAS_AUTH_COOKIE = /(?:^|;\s*)sb-[^=;]*-auth-token/;
+
+export function Header({ initialUser = null }: { initialUser?: HeaderUser | null }) {
+  // The public layout is statically cached, so the signed-in user is resolved
+  // in the browser. We only call /api/auth/me when a Supabase auth cookie exists,
+  // so anonymous visitors cost no extra request.
+  const [serverUser, setServerUser] = useState<HeaderUser | null>(initialUser);
+  const [authPending, setAuthPending] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled]     = useState(false);
   const [openMenu, setOpenMenu]     = useState<string | null>(null);
   const navRef   = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router   = useRouter();
+
+  useEffect(() => {
+    const hasCookie = HAS_AUTH_COOKIE.test(document.cookie);
+    if (!hasCookie) { setServerUser(null); setAuthPending(false); return; }
+    if (serverUser) return;
+    let cancelled = false;
+    setAuthPending(true);
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((j: { user: HeaderUser | null }) => { if (!cancelled) setServerUser(j.user ?? null); })
+      .catch(() => { if (!cancelled) setServerUser(null); })
+      .finally(() => { if (!cancelled) setAuthPending(false); });
+    return () => { cancelled = true; };
+    // Re-check on navigation so sign-in / sign-out are reflected without a full reload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   function isNavActive(href: string) {
     return pathname === href || pathname.startsWith(href + "/");
@@ -196,6 +219,8 @@ export function Header({ serverUser }: { serverUser?: HeaderUser | null }) {
                 <NotificationBell userId={serverUser.id} />
                 <UserButton user={serverUser} />
               </>
+            ) : authPending ? (
+              <span className="h-8 w-24" aria-hidden="true" />
             ) : (
               <>
                 <Link

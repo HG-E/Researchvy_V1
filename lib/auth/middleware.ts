@@ -9,6 +9,16 @@ type CookieToSet = { name: string; value: string; options?: Record<string, unkno
  * Used by the root proxy.ts file.
  */
 export async function updateSession(request: NextRequest) {
+  // Public pages are statically cached and never read the session, so skip the
+  // (network) Supabase Auth round-trip for them. Only guarded pages, auth pages
+  // and API routes need the session verified/refreshed here.
+  const path = request.nextUrl.pathname;
+  const needsSession =
+    path.startsWith("/dashboard") || path.startsWith("/admin") ||
+    path.startsWith("/signin")    || path.startsWith("/signup") ||
+    path.startsWith("/api")       || path.startsWith("/auth");
+  if (!needsSession) return NextResponse.next({ request });
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
