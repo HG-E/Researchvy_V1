@@ -7,6 +7,9 @@ export const alt          = "Private Consulting — Researchvy";
 
 export default async function Image() {
   const rate        = await getUsdNgnRate();
+  // The default image font has no ₦ glyph, which makes the renderer download a font from
+  // Google at render time. Spell the currency out: no network dependency, still unambiguous.
+  const startingPrice = `$209 / ${formatNgn(usdToNgn(209, rate)).replace("\u20A6", "NGN ")}`;
   const accentColor = "#8B5CF6";
 
   return new ImageResponse(
@@ -104,7 +107,7 @@ export default async function Image() {
             { label: "Packages",   value: "3 tiers" },
             { label: "Format",     value: "1-on-1" },
             { label: "Delivery",   value: "5–7 working days" },
-            { label: "Starting",   value: `$209 / ${formatNgn(usdToNgn(209, rate))}` },
+            { label: "Starting",   value: startingPrice },
           ].map(({ label, value }) => (
             <div key={label} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
               <span style={{ color: "#4B5563", fontSize: "11px", fontWeight: "600", fontFamily: "Arial, sans-serif", textTransform: "uppercase", letterSpacing: "0.08em" }}>

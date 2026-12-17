@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Lora } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import "@/styles/animations.css";
 import { siteConfig } from "@/config/site";
@@ -10,18 +10,23 @@ import { CookieBanner } from "@/components/analytics/CookieBanner";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 
-const inter = Inter({
-  subsets: ["latin"],
+// Fonts are self-hosted from the pinned @fontsource-variable packages (SIL OFL) instead
+// of next/font/google. The Google variant downloads at BUILD time, so a Google Fonts
+// hiccup failed CI and production deploys. Same typefaces, latin subset, variable weight.
+const inter = localFont({
+  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
   variable: "--font-sans",
   display: "swap",
+  weight: "100 900",
+  style: "normal",
 });
 
-const lora = Lora({
-  subsets: ["latin"],
+const lora = localFont({
+  src: "../node_modules/@fontsource-variable/lora/files/lora-latin-wght-normal.woff2",
   variable: "--font-serif",
   display: "swap",
-  weight: ["600", "700"],
-  style: ["normal"],
+  weight: "400 700",
+  style: "normal",
 });
 
 export const metadata: Metadata = {
