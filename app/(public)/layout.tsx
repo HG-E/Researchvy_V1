@@ -1,39 +1,15 @@
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { StickyMobileCTA } from "@/components/layout/StickyMobileCTA";
-import { getServerUser, createSupabaseAdminClient } from "@/lib/auth/supabase";
-import type { HeaderUser } from "@/components/layout/UserButton";
 
-async function getHeaderUser(): Promise<HeaderUser | null> {
-  try {
-    const user = await getServerUser();
-    if (!user) return null;
-
-    const admin = createSupabaseAdminClient();
-    const { data: profile } = await admin
-      .from("users")
-      .select("full_name, avatar_url, role")
-      .eq("id", user.id)
-      .single();
-
-    return {
-      id:         user.id,
-      name:       profile?.full_name || (user.user_metadata?.full_name as string | undefined) || null,
-      email:      user.email ?? "",
-      role:       profile?.role ?? "user",
-      avatar_url: profile?.avatar_url ?? (user.user_metadata?.avatar_url as string | undefined) ?? null,
-    };
-  } catch {
-    return null;
-  }
-}
-
-export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const headerUser = await getHeaderUser();
-
+// NOTE: this layout must not read cookies/headers/session. Doing so forces every
+// public page to render dynamically on every request (defeating `revalidate` and
+// the CDN) and burns serverless + Supabase quota. The signed-in user is loaded
+// client-side by <Header /> via /api/auth/me.
+export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Header serverUser={headerUser} />
+      <Header />
       <div className="flex-1">{children}</div>
       <Footer />
       <StickyMobileCTA />

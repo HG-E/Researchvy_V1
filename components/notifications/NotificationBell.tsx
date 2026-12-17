@@ -84,9 +84,11 @@ export function NotificationBell({ userId }: { userId: string }) {
     // 30s polling fallback — fires when Realtime hasn't received anything
     // (table not in Replication list or Realtime disabled). Harmless extra
     // fetch if Realtime is active.
+    // Skips background tabs and polls every 60s — every poll is a serverless
+    // invocation + Supabase query, which matters on free-tier quotas.
     const poll = setInterval(() => {
-      if (!realtimeActive) fetchNotifications();
-    }, 30_000);
+      if (!realtimeActive && !document.hidden) fetchNotifications();
+    }, 60_000);
 
     return () => {
       supabase.removeChannel(channel);
