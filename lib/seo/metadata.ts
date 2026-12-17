@@ -21,18 +21,23 @@ interface PageMetadataOptions {
  * Use this in every `export async function generateMetadata()` call.
  */
 export function generatePageMetadata({
-  title,
+  title: rawTitle,
   description = siteConfig.description,
   image = siteConfig.ogImage,
   path = "",
   noIndex = false,
   article,
 }: PageMetadataOptions): Metadata {
+  // Authors (MDX seo_title, Supabase overrides) sometimes include the brand suffix
+  // themselves; strip it so it is never doubled. The layout's title.template re-adds
+  // it once. (openGraph/twitter below don't use the template, so they use fullTitle.)
+  const brand     = siteConfig.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const title     = rawTitle.replace(new RegExp(`\\s*\\|\\s*${brand}\\s*$`, "i"), "").trim();
   const fullTitle = `${title} | ${siteConfig.name}`;
   const url       = `${siteConfig.url}${path}`;
 
   return {
-    title:       fullTitle,
+    title,
     description,
     metadataBase: new URL(siteConfig.url),
     alternates:  { canonical: url },
