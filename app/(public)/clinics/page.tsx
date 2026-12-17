@@ -552,8 +552,6 @@ export default async function ClinicsPage() {
               {[
                 { name: "ASM Nigeria",           sub: "American Society for Microbiology, Nigeria Chapter" },
                 { name: "FUTO EHS Dept",          sub: "Federal University of Technology, Owerri" },
-                { name: "Bingham University",     sub: "Bingham University, Nigeria" },
-                { name: "Olabisi Onabanjo Univ.", sub: "Ogun State, Nigeria" },
               ].map(({ name, sub }) => (
                 <div key={name}>
                   <p className="text-sm font-bold" style={{ color: "#111827" }}>{name}</p>

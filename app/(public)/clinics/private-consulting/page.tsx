@@ -462,8 +462,6 @@ export default async function PrivateConsultingPage() {
                   {[
                     "ASM Nigeria — American Society for Microbiology, Nigeria Chapter",
                     "FUTO EHS Department — Federal University of Technology, Owerri",
-                    "Bingham University, Nigeria",
-                    "Olabisi Onabanjo University, Ogun State",
                   ].map((inst) => (
                     <li key={inst} className="flex items-start gap-2.5">
                       <CheckCircle className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" style={{ color: "#8B5CF6" }} />
